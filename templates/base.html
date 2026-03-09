@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ecoSupervisor - Sistema de Reportes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <style>
+        /* Animaciones suaves */
+        * {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 text-gray-900 dark:text-gray-100">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white dark:bg-gray-900 shadow-xl border-r border-gray-100 dark:border-gray-800">
+            <div class="h-full flex flex-col">
+                <!-- Logo con degradado mejorado -->
+                <div class="relative overflow-hidden p-6 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 transition-colors duration-200">
+
+                    <!-- Formas decorativas orgánicas -->
+                    <div class="absolute -right-6 -top-6 h-28 w-28 rounded-full blur-2xl opacity-30 dark:opacity-20"
+                        style="background: rgba(218, 255, 241, 0.5);"></div>
+                    <div class="absolute -left-4 bottom-0 h-20 w-20 rounded-full blur-xl opacity-20 dark:opacity-10"
+                        style="background: rgba(110, 231, 183, 0.4);"></div>
+                    <div class="absolute right-12 bottom-2 h-16 w-16 rounded-full blur-xl opacity-20 dark:opacity-10"
+                        style="background: rgba(107, 224, 168, 0.4);"></div>
+
+                    <div class="relative flex items-center gap-4">
+
+                        <!-- Logo con efecto vidrio esmerilado -->
+                        <div class="flex h-[100px] w-[100px] shrink-0 items-center justify-center rounded-2xl shadow-lg border border-gray-200/50 dark:border-gray-700/50 bg-gray-50/50 dark:bg-gray-800/50 backdrop-blur-sm transition-colors duration-200">
+                            <img src="{{ url_for('static', filename='planet.png') }}"
+                                alt="Logo Sistema Reportes" class="w-50 h-50 rounded-xl object-contain">
+                        </div>
+
+                        <!-- Nombre del sistema adaptado -->
+                        <div class="flex flex-col justify-center">
+                            <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100 leading-tight transition-colors duration-200">
+                                Eco 
+                                <span class="font-bold text-green-700 dark:text-green-400">Supervisor</span>
+                            </h2>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1 transition-colors duration-200">
+                                DNI: {{ session.get('dni', 'N/A') }}
+                            </p>
+                            <p class="text-xs font-semibold text-green-600 dark:text-green-400 mt-0.5 transition-colors duration-200">
+                                {{ session.get('rol', 'VISUALIZADOR') }}
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Navegación moderna -->
+                <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+                    {% if session.get('rol') != 'SUPERVISOR' %}
+                    <a href="#" onclick="cargarContenido('dashboard'); return false;" data-page="dashboard"
+                        class="nav-link group flex items-center gap-3 px-4 py-3.5 rounded-xl text-gray-700 dark:text-gray-300 hover:bg-gradient-to-r hover:from-green-50 hover:to-emerald-50 dark:hover:from-gray-800 dark:hover:to-gray-800 hover:text-green-600 dark:hover:text-green-400 transition-all duration-200 font-medium text-sm">
+                        <div
+                            class="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-800 group-hover:bg-green-100 dark:group-hover:bg-green-900/30 flex items-center justify-center transition-colors flex-shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                                </path>
+                            </svg>
+                        </div>
+                        <span class="truncate">Dashboard</span>
+                    </a>
+                    {% endif %}
+
+                    <a href="#" onclick="cargarContenido('desvios'); return false;" data-page="desvios"
+                        class="nav-link group flex items-center justify-between px-4 py-3.5 rounded-xl text-gray-700 dark:text-gray-300 hover:bg-gradient-to-r hover:from-green-50 hover:to-emerald-50 dark:hover:from-gray-800 dark:hover:to-gray-800 hover:text-green-600 dark:hover:text-green-400 transition-all duration-200 font-medium text-sm">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-800 group-hover:bg-green-100 dark:group-hover:bg-green-900/30 flex items-center justify-center transition-colors flex-shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                                    </path>
+                                </svg>
+                            </div>
+                            <span>Desvíos Ambientales</span>
+                        </div>
+                        {% if pendientes_validacion > 0 %}
+                        <span class="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full animate-pulse min-w-[24px] text-center">
+                            {{ pendientes_validacion }}
+                        </span>
+                        {% endif %}
+                        {% if rechazos_pendientes > 0 %}
+                        <span class="bg-orange-500 text-white text-xs font-bold px-2 py-1 rounded-full animate-pulse min-w-[24px] text-center">
+                            {{ rechazos_pendientes }}
+                        </span>
+                        {% endif %}
+                    </a>
+                </nav>
+
+                <!-- Footer moderno -->
+                <div class="p-3 space-y-1 border-t border-gray-100 dark:border-gray-800">
+                    <button onclick="toggleDarkMode()"
+                        class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-200 transition-all duration-200 group">
+                        <div
+                            class="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-800 group-hover:bg-gray-200 dark:group-hover:bg-gray-700 flex items-center justify-center transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
+                                </path>
+                            </svg>
+                        </div>
+                        <span class="text-sm font-medium">Modo Oscuro</span>
+                    </button>
+
+                    <a href="{{ url_for('logout') }}"
+                        class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-all duration-200 group">
+                        <div
+                            class="w-9 h-9 rounded-lg bg-red-50 dark:bg-red-950/30 group-hover:bg-red-100 dark:group-hover:bg-red-950/50 flex items-center justify-center transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                                </path>
+                            </svg>
+                        </div>
+                        <span class="text-sm font-medium">Cerrar Sesión</span>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Contenido Principal -->
+        <main id="main-content" class="flex-1 overflow-y-auto flex flex-col">
+            <!-- Header con Notificaciones -->
+            <header class="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 sticky top-0 z-40 shadow-sm">
+                <div class="max-w-7xl mx-auto px-6 py-4">
+                    <div class="flex items-center justify-between">
+                        <!-- Título de la sección actual -->
+                        <div>
+                            <h1 id="header-title" class="text-2xl font-bold text-gray-800 dark:text-gray-100">
+                                Dashboard
+                            </h1>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                                Bienvenido, <span class="font-medium">{{ session.get('usuario', 'Usuario') }}</span>
+                            </p>
+                        </div>
+
+                        <!-- Campana de Notificaciones -->
+                        <div class="relative">
+                            <button id="btnNotificaciones" onclick="toggleNotificaciones()" 
+                                class="relative p-3 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all duration-200 group">
+                                <svg class="w-6 h-6 text-gray-600 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white" 
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                        d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                                </svg>
+                                <!-- Badge de contador -->
+                                <span id="badgeNotificaciones" class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full min-w-[20px] text-center animate-pulse">
+                                    0
+                                </span>
+                            </button>
+
+                            <!-- Dropdown de Notificaciones -->
+                            <div id="dropdownNotificaciones" class="hidden absolute right-0 mt-2 w-96 bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+                                <!-- Header del dropdown -->
+                                <div class="bg-gradient-to-r from-green-600 to-emerald-600 px-4 py-3 flex items-center justify-between">
+                                    <h3 class="text-white font-bold text-lg">🔔 Notificaciones</h3>
+                                    <button onclick="marcarTodasVistas()" class="text-white/80 hover:text-white text-xs font-medium">
+                                        Marcar todas como vistas
+                                    </button>
+                                </div>
+
+                                <!-- Lista de notificaciones -->
+                                <div id="listaNotificaciones" class="max-h-96 overflow-y-auto">
+                                    <!-- Las notificaciones se cargan aquí dinámicamente -->
+                                    <div class="p-8 text-center text-gray-500 dark:text-gray-400">
+                                        <svg class="w-16 h-16 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                                d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+                                        </svg>
+                                        <p class="text-sm">No hay notificaciones</p>
+                                    </div>
+                                </div>
+
+                                <!-- Footer del dropdown -->
+                                <div class="bg-gray-50 dark:bg-gray-900 px-4 py-3 text-center border-t border-gray-200 dark:border-gray-700">
+                                    <button onclick="toggleNotificaciones()" class="text-sm text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 font-medium">
+                                        Cerrar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Contenido -->
+            <div class="flex-1 overflow-y-auto">
+                <div class="max-w-7xl mx-auto p-6">
+                    <!-- Loading -->
+                    <div id="loading" class="hidden flex items-center justify-center py-20">
+                        <div class="flex flex-col items-center gap-4">
+                            <div class="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin">
+                            </div>
+                            <p class="text-gray-600 dark:text-gray-400">Cargando...</p>
+                        </div>
+                    </div>
+
+                    <div id="content-area">
+                        <!-- Contenido se carga aquí -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Modo oscuro
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('darkMode', document.documentElement.classList.contains('dark'));
+        }
+
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.documentElement.classList.add('dark');
+        }
+
+        // Función para cargar contenido dinámicamente SIN recargar la página
+        async function cargarContenido(pagina, params = '') {
+            const contentArea = document.getElementById('content-area');
+            const loading = document.getElementById('loading');
+
+            // Mostrar loading
+            loading.classList.remove('hidden');
+            contentArea.classList.add('opacity-50');
+
+            try {
+                let url = '';
+                if (pagina === 'dashboard') {
+                    url = '{{ url_for("dashboard_content") }}';
+                } else if (pagina === 'desvios') {
+                    url = '{{ url_for("desvios_ambientales") }}' + params;
+                }
+
+                const response = await fetch(url);
+                const html = await response.text();
+
+                // Actualizar contenido
+                contentArea.innerHTML = html;
+
+                // Actualizar título del header
+                if (window.actualizarTituloHeader) {
+                    window.actualizarTituloHeader(pagina);
+                }
+
+                // Actualizar navegación activa
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('bg-blue-50', 'dark:bg-blue-950/20', 'text-blue-600', 'dark:text-blue-400');
+                });
+                const activeLink = document.querySelector(`[data-page="${pagina}"]`);
+                if (activeLink) {
+                    activeLink.classList.add('bg-blue-50', 'dark:bg-blue-950/20', 'text-blue-600', 'dark:text-blue-400');
+                }
+
+                // Ejecutar scripts del contenido cargado
+                const scripts = contentArea.querySelectorAll('script');
+                scripts.forEach(script => {
+                    const newScript = document.createElement('script');
+                    newScript.textContent = script.textContent;
+                    document.body.appendChild(newScript);
+                });
+
+                // Reinicializar sistema de desvíos si estamos en esa página
+                if (pagina === 'desvios' && window.inicializarDesvios) {
+                    console.log('🔄 Reinicializando sistema de desvíos...');
+                    window.inicializarDesvios();
+                }
+
+            } catch (error) {
+                console.error('Error al cargar contenido:', error);
+                contentArea.innerHTML = '<div class="text-center py-12"><p class="text-red-600">Error al cargar el contenido</p></div>';
+            } finally {
+                loading.classList.add('hidden');
+                contentArea.classList.remove('opacity-50');
+            }
+        }
+
+        // Cargar dashboard al inicio
+        window.addEventListener('DOMContentLoaded', function () {
+            const seccionInicial = '{{ seccion_inicial|default("dashboard") }}';
+            
+            // Extraer parámetros de la URL actual
+            const urlParams = new URLSearchParams(window.location.search);
+            let params = '';
+            
+            // Si hay parámetros en la URL, construir la cadena de parámetros
+            if (urlParams.toString()) {
+                params = '?' + urlParams.toString();
+            }
+            
+            cargarContenido(seccionInicial, params);
+        });
+    </script>
+
+    <!-- Módulos de Desvíos Ambientales - Sistema Refactorizado -->
+    <script type="module">
+        // Fase 1: Utilidades
+        import { formatearFechaLegible, formatearFecha, validarArchivo } from '/static/js/desvios/utils.js';
+        window.formatearFechaLegible = formatearFechaLegible;
+        window.formatearFecha = formatearFecha;
+        window.validarArchivo = validarArchivo;
+        console.log('✓ Módulo utils.js cargado');
+
+        // Fase 2: Notificaciones
+        import { mostrarNotificacion, cerrarAlertaRechazo } from '/static/js/desvios/notifications.js';
+        window.mostrarNotificacion = mostrarNotificacion;
+        window.cerrarAlertaRechazo = cerrarAlertaRechazo;
+        console.log('✓ Módulo notifications.js cargado');
+
+        // Fase 3: Modales
+        import { 
+            abrirModalNuevo, cerrarModalNuevo, cerrarModalVer,
+            abrirModalSubirLevantamiento, cerrarModalSubirLevantamiento,
+            abrirModalValidarLevantamiento, cerrarModalValidarLevantamiento, 
+            mostrarMotivoRechazo, cerrarModalEditar, 
+            getReporteIdActual, setReporteIdActual
+        } from '/static/js/desvios/modals.js';
+        window.abrirModalNuevo = abrirModalNuevo;
+        window.cerrarModalNuevo = cerrarModalNuevo;
+        window.cerrarModalVer = cerrarModalVer;
+        window.abrirModalSubirLevantamiento = abrirModalSubirLevantamiento;
+        window.cerrarModalSubirLevantamiento = cerrarModalSubirLevantamiento;
+        window.abrirModalValidarLevantamiento = abrirModalValidarLevantamiento;
+        window.cerrarModalValidarLevantamiento = cerrarModalValidarLevantamiento;
+        window.mostrarMotivoRechazo = mostrarMotivoRechazo;
+        window.cerrarModalEditar = cerrarModalEditar;
+        window.getReporteIdActual = getReporteIdActual;
+        window.setReporteIdActual = setReporteIdActual;
+        console.log('✓ Módulo modals.js cargado');
+
+        // Fase 4: Imágenes
+        import { 
+            previewImages, removePreviewImage, cargarGaleriaImagenes,
+            mostrarGaleriaImagenes, mostrarGaleriaValidacion, abrirImagenGrande,
+            cerrarLightbox, navegarLightbox, navegarLightboxA
+        } from '/static/js/desvios/images.js';
+        window.previewImages = previewImages;
+        window.removePreviewImage = removePreviewImage;
+        window.cargarGaleriaImagenes = cargarGaleriaImagenes;
+        window.mostrarGaleriaImagenes = mostrarGaleriaImagenes;
+        window.mostrarGaleriaValidacion = mostrarGaleriaValidacion;
+        window.abrirImagenGrande = abrirImagenGrande;
+        window.cerrarLightbox = cerrarLightbox;
+        window.navegarLightbox = navegarLightbox;
+        window.navegarLightboxA = navegarLightboxA;
+        console.log('✓ Módulo images.js cargado');
+
+        // Fase 5: Formularios
+        import { 
+            enviarFormularioNuevo, enviarFormularioEditar,
+            subirImagenLevantamiento, validarFormulario, handleFormSubmit
+        } from '/static/js/desvios/forms.js';
+        window.enviarFormularioNuevo = enviarFormularioNuevo;
+        window.enviarFormularioEditar = enviarFormularioEditar;
+        window.subirImagenLevantamiento = subirImagenLevantamiento;
+        window.validarFormulario = validarFormulario;
+        window.handleFormSubmit = handleFormSubmit;
+        console.log('✓ Módulo forms.js cargado');
+
+        // Fase 6: Validación
+        import { aprobarImagen, rechazarImagen } from '/static/js/desvios/validation.js';
+        window.aprobarImagen = aprobarImagen;
+        window.rechazarImagen = rechazarImagen;
+        console.log('✓ Módulo validation.js cargado');
+
+        // Fase 7: Tabla
+        import { 
+            cargarPagina, cambiarPorPagina, filtrarPorEstado,
+            verReporte, editarReporte, eliminarReporte
+        } from '/static/js/desvios/table.js';
+        window.cargarPagina = cargarPagina;
+        window.cambiarPorPagina = cambiarPorPagina;
+        window.filtrarPorEstado = filtrarPorEstado;
+        window.verReporte = verReporte;
+        window.editarReporte = editarReporte;
+        window.eliminarReporte = eliminarReporte;
+        console.log('✓ Módulo table.js cargado');
+
+        // Fase 8: Configuración
+        import { 
+            CONFIG, setReporteIdActual as setReporteId, getReporteIdActual as getReporteId,
+            setImagenesPendientesActuales, getImagenesPendientesActuales
+        } from '/static/js/desvios/config.js';
+        window.CONFIG = CONFIG;
+        window.reporteIdActual = null;
+        window.imagenesPendientesActuales = [];
+        console.log('✓ Módulo config.js cargado');
+
+        // Fase 8: Inicialización
+        import { inicializarDesvios, autoInicializar } from '/static/js/desvios/init.js';
+        window.inicializarDesvios = inicializarDesvios;
+        autoInicializar();
+        console.log('✓ Módulo init.js cargado');
+        console.log('🎉 Sistema de Desvíos Ambientales completamente cargado');
+    </script>
+
+    <!-- Sistema de Notificaciones en Tiempo Real -->
+    <script>
+        // Variables globales para notificaciones
+        let notificacionesActuales = [];
+        let contadorAnterior = 0;
+        let intervaloNotificaciones = null;
+
+        // Toggle del dropdown de notificaciones
+        function toggleNotificaciones() {
+            const dropdown = document.getElementById('dropdownNotificaciones');
+            if (dropdown.classList.contains('hidden')) {
+                dropdown.classList.remove('hidden');
+                cargarNotificaciones();
+            } else {
+                dropdown.classList.add('hidden');
+            }
+        }
+
+        // Cerrar dropdown al hacer click fuera
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('dropdownNotificaciones');
+            const btn = document.getElementById('btnNotificaciones');
+            
+            if (!dropdown.contains(event.target) && !btn.contains(event.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        // Cargar notificaciones desde el servidor
+        async function cargarNotificaciones() {
+            console.log('🔔 Cargando notificaciones...');
+            try {
+                const response = await fetch('/api/notificaciones');
+                console.log('Response status:', response.status);
+                
+                const data = await response.json();
+                console.log('Datos recibidos:', data);
+                
+                if (data.success) {
+                    notificacionesActuales = data.notificaciones || [];
+                    console.log('Total notificaciones:', data.total);
+                    console.log('Notificaciones:', notificacionesActuales);
+                    
+                    actualizarBadge(data.total || 0);
+                    renderizarNotificaciones(notificacionesActuales);
+                    
+                    // Reproducir sonido si hay nuevas notificaciones
+                    if (data.total > contadorAnterior && contadorAnterior > 0) {
+                        console.log('🔊 Reproduciendo sonido de notificación');
+                        reproducirSonidoNotificacion();
+                    }
+                    contadorAnterior = data.total;
+                } else {
+                    console.error('Error en respuesta:', data);
+                }
+            } catch (error) {
+                console.error('Error al cargar notificaciones:', error);
+            }
+        }
+
+        // Actualizar badge de contador
+        function actualizarBadge(total) {
+            console.log('📊 Actualizando badge con total:', total);
+            const badge = document.getElementById('badgeNotificaciones');
+            if (!badge) {
+                console.error('❌ Badge no encontrado en el DOM');
+                return;
+            }
+            
+            if (total > 0) {
+                badge.textContent = total;
+                badge.classList.remove('hidden');
+                console.log('✅ Badge visible con:', total);
+            } else {
+                badge.classList.add('hidden');
+                console.log('✅ Badge oculto (sin notificaciones)');
+            }
+        }
+
+        // Renderizar lista de notificaciones
+        function renderizarNotificaciones(notificaciones) {
+            console.log('📝 Renderizando notificaciones:', notificaciones);
+            const lista = document.getElementById('listaNotificaciones');
+            
+            if (!lista) {
+                console.error('❌ Lista de notificaciones no encontrada en el DOM');
+                return;
+            }
+            
+            if (!notificaciones || notificaciones.length === 0) {
+                console.log('ℹ️ No hay notificaciones para mostrar');
+                lista.innerHTML = `
+                    <div class="p-8 text-center text-gray-500 dark:text-gray-400">
+                        <svg class="w-16 h-16 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <p class="text-sm font-medium">¡Todo al día!</p>
+                        <p class="text-xs mt-1">No hay notificaciones pendientes</p>
+                    </div>
+                `;
+                return;
+            }
+
+            lista.innerHTML = notificaciones.map(notif => {
+                const fecha = new Date(notif.fecha);
+                const fechaTexto = fecha.toLocaleDateString('es-ES', { 
+                    day: '2-digit', 
+                    month: 'short', 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+
+                let icono, colorFondo, colorTexto, titulo, mensaje, accion;
+
+                if (notif.tipo === 'IMAGEN_RECHAZADA') {
+                    icono = '❌';
+                    colorFondo = 'bg-red-50 dark:bg-red-900/20';
+                    colorTexto = 'text-red-700 dark:text-red-300';
+                    titulo = 'Imagen Rechazada';
+                    mensaje = notif.mensaje;
+                    accion = `onclick="irAReporte(${notif.idRegistro})"`;
+                } else if (notif.tipo === 'IMAGEN_SUBIDA') {
+                    icono = '📸';
+                    colorFondo = 'bg-blue-50 dark:bg-blue-900/20';
+                    colorTexto = 'text-blue-700 dark:text-blue-300';
+                    titulo = 'Nueva Imagen para Validar';
+                    mensaje = notif.mensaje;
+                    accion = `onclick="irAValidar(${notif.idRegistro})"`;
+                } else if (notif.tipo === 'IMAGEN_APROBADA') {
+                    icono = '✅';
+                    colorFondo = 'bg-green-50 dark:bg-green-900/20';
+                    colorTexto = 'text-green-700 dark:text-green-300';
+                    titulo = 'Imagen Aprobada';
+                    mensaje = notif.mensaje;
+                    accion = `onclick="irAReporte(${notif.idRegistro})"`;
+                } else {
+                    // Tipo desconocido
+                    icono = '📬';
+                    colorFondo = 'bg-gray-50 dark:bg-gray-900/20';
+                    colorTexto = 'text-gray-700 dark:text-gray-300';
+                    titulo = 'Notificación';
+                    mensaje = notif.mensaje;
+                    accion = '';
+                }
+
+                return `
+                    <div class="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors cursor-pointer" ${accion}>
+                        <div class="p-4">
+                            <div class="flex items-start gap-3">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full ${colorFondo} flex items-center justify-center text-xl">
+                                    ${icono}
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-semibold ${colorTexto} mb-1">
+                                        ${titulo}
+                                    </p>
+                                    <p class="text-xs text-gray-600 dark:text-gray-400 mb-2">
+                                        ${mensaje}
+                                    </p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-500">
+                                        ${fechaTexto}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Ir a un reporte específico (para supervisores)
+        function irAReporte(idRegistro) {
+            toggleNotificaciones();
+            cargarContenido('desvios');
+            setTimeout(() => {
+                // Buscar el reporte en la tabla y abrir modal
+                const btnSubir = document.querySelector(`button[data-action="subir-levantamiento"][data-id="${idRegistro}"]`);
+                if (btnSubir) {
+                    btnSubir.click();
+                }
+            }, 500);
+        }
+
+        // Ir a validar (para administradores)
+        function irAValidar(idRegistro) {
+            toggleNotificaciones();
+            cargarContenido('desvios');
+            setTimeout(() => {
+                // Buscar el reporte en la tabla y abrir modal de validación
+                const btnValidar = document.querySelector(`button[data-action="validar"][data-id="${idRegistro}"]`);
+                if (btnValidar) {
+                    btnValidar.click();
+                }
+            }, 500);
+        }
+
+        // Marcar todas las notificaciones como vistas
+        async function marcarTodasVistas() {
+            try {
+                const response = await fetch('/api/notificaciones/marcar-todas-vistas', {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    cargarNotificaciones();
+                    if (window.mostrarNotificacion) {
+                        window.mostrarNotificacion('Todas las notificaciones marcadas como vistas', 'success');
+                    }
+                }
+            } catch (error) {
+                console.error('Error al marcar notificaciones:', error);
+            }
+        }
+
+        // Reproducir sonido de notificación
+        function reproducirSonidoNotificacion() {
+            // Crear un beep simple usando Web Audio API
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } catch (error) {
+                console.log('No se pudo reproducir sonido de notificación');
+            }
+        }
+
+        // Actualizar título de la página según la sección
+        function actualizarTituloHeader(seccion) {
+            const headerTitle = document.getElementById('header-title');
+            const titulos = {
+                'dashboard': 'Dashboard',
+                'desvios': 'Desvíos Ambientales',
+                'reportes': 'Reportes',
+                'configuracion': 'Configuración'
+            };
+            if (headerTitle) {
+                headerTitle.textContent = titulos[seccion] || 'Dashboard';
+            }
+        }
+
+        // Iniciar polling de notificaciones cada 30 segundos
+        function iniciarPollingNotificaciones() {
+            // Cargar inmediatamente
+            cargarNotificaciones();
+            
+            // Actualizar cada 30 segundos
+            intervaloNotificaciones = setInterval(() => {
+                cargarNotificaciones();
+            }, 30000);
+        }
+
+        // Detener polling
+        function detenerPollingNotificaciones() {
+            if (intervaloNotificaciones) {
+                clearInterval(intervaloNotificaciones);
+                intervaloNotificaciones = null;
+            }
+        }
+
+        // Iniciar cuando la página carga
+        document.addEventListener('DOMContentLoaded', function() {
+            iniciarPollingNotificaciones();
+        });
+
+        // Exponer funciones globalmente
+        window.toggleNotificaciones = toggleNotificaciones;
+        window.marcarTodasVistas = marcarTodasVistas;
+        window.irAReporte = irAReporte;
+        window.irAValidar = irAValidar;
+        window.actualizarTituloHeader = actualizarTituloHeader;
+    </script>
+</body>
+
+</html>

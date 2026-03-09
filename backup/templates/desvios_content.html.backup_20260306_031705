@@ -1,0 +1,2583 @@
+<!-- Header con diseño mejorado -->
+<!-- Contenedor de notificaciones Toast -->
+<div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none">
+    <!-- Las notificaciones se agregarán aquí dinámicamente -->
+</div>
+
+<div class="mb-8">
+    <div class="flex items-center gap-3 mb-2">
+        <div class="p-2 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl shadow-lg">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66L7 18c4-1 7-4 9-8a16.24 16.24 0 0 0 1-2z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 2s7 3 11 3c4 0 8 2 8 6"/>
+            </svg>
+        </div>
+        <h1 class="text-3xl font-black text-gray-800 dark:text-white">Desvíos <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-green-600">Ambientales</span></h1>
+    </div>
+    <p class="text-gray-500 dark:text-gray-400 ml-11">Gestión y seguimiento de reportes ambientales</p>
+</div>
+
+<!-- Mensajes Flash mejorados -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="mb-4 p-4 rounded-xl {% if category == 'error' %}bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border-l-4 border-red-500{% else %}bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border-l-4 border-green-500{% endif %} animate-slideDown">
+                <div class="flex items-center gap-3">
+                    <svg class="w-5 h-5 {% if category == 'error' %}text-red-500{% else %}text-green-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        {% if category == 'error' %}
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        {% else %}
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        {% endif %}
+                    </svg>
+                    {{ message }}
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<!-- Barra de acciones con diseño de tarjetas (Opción 3 reducida) -->
+<div class="mb-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+    {% if session.get('rol') == 'ADMINISTRADOR' %}
+    <!-- Tarjeta Nuevo Reporte -->
+    <button onclick="abrirModalNuevo()"
+            class="group bg-blue-100 dark:bg-gray-800 hover:bg-gradient-to-br hover:from-blue-600 hover:to-blue-700 border border-blue-200 dark:border-blue-900 hover:border-transparent text-gray-700 dark:text-gray-300 hover:text-white px-4 py-3 rounded-xl font-semibold transition-all duration-300 shadow-sm hover:shadow-xl flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="p-2 bg-blue-100 dark:bg-blue-900/30 group-hover:bg-white/20 rounded-lg">
+                <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+            </div>
+            <div class="text-left">
+                <p class="text-xs text-gray-500 dark:text-gray-400 group-hover:text-blue-100">Nuevo</p>
+                <p class="text-base font-bold">Reporte Ambiental</p>
+            </div>
+        </div>
+        <div class="text-xl font-light text-gray-300 dark:text-gray-600 group-hover:text-white">→</div>
+    </button>
+
+    <!-- Tarjeta Exportar Excel -->
+    <a href="{{ url_for('exportar_excel', estado=estado_filtro) }}"
+       class="group bg-green-100 dark:bg-gray-800 hover:bg-gradient-to-br hover:from-green-600 hover:to-emerald-700 border border-green-200 dark:border-green-900 hover:border-transparent text-gray-700 dark:text-gray-300 hover:text-white px-4 py-3 rounded-xl font-semibold transition-all duration-300 shadow-sm hover:shadow-xl flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="p-2 bg-green-100 dark:bg-green-900/30 group-hover:bg-white/20 rounded-lg">
+                <svg class="w-5 h-5 text-green-600 dark:text-green-400 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+            </div>
+            <div class="text-left">
+                <p class="text-xs text-gray-500 dark:text-gray-400 group-hover:text-green-100">Exportar</p>
+                <p class="text-base font-bold">a Excel</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="text-xs bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 group-hover:bg-white/20 group-hover:text-white px-1.5 py-0.5 rounded-md">.xlsx</span>
+            <svg class="w-4 h-4 text-gray-300 dark:text-gray-600 group-hover:text-white group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </div>
+    </a>
+    {% else %}
+    <!-- Mensaje para Supervisor -->
+    <div class="col-span-2 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
+        <div class="flex items-center gap-3">
+            <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <p class="text-sm text-blue-700 dark:text-blue-300">
+                <span class="font-semibold">Modo Supervisor:</span> Puedes ver reportes y subir imágenes de levantamiento en reportes PENDIENTES.
+            </p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Filtros mejorados -->
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+        <div class="relative">
+            <select id="filtroEstado" onchange="filtrarPorEstado()" 
+                    class="pl-10 pr-8 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all appearance-none">
+                <option value="">Todos los estados</option>
+                <option value="PENDIENTE" {% if estado_filtro == 'PENDIENTE' %}selected{% endif %}>⏳ PENDIENTE</option>
+                <option value="PROCESO" {% if estado_filtro == 'PROCESO' %}selected{% endif %}>🔄 PROCESO</option>
+                <option value="CULMINADO" {% if estado_filtro == 'CULMINADO' %}selected{% endif %}>✔️ CULMINADO</option>
+            </select>
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                </svg>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 px-3 py-2 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+            <span class="text-sm font-medium text-gray-600 dark:text-gray-400">{{ total_reportes }}</span>
+            <span class="text-sm text-gray-500 dark:text-gray-500">reportes</span>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla MINIMALISTA Y COMPACTA -->
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden transition-all duration-300 hover:shadow-xl border border-gray-100 dark:border-gray-700">
+    
+    <!-- Cabecera con contador y filtros rápidos -->
+    <div class="px-6 py-4 bg-gradient-to-r from-gray-50 to-white dark:from-gray-800 dark:to-gray-750 border-b border-gray-200 dark:border-gray-700 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <div class="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+                <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                </svg>
+            </div>
+            <div>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Reportes Ambientales</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Total: <span class="font-medium text-blue-600 dark:text-blue-400">{{ reportes|length }}</span> registros</p>
+            </div>
+        </div>
+        
+        <!-- Filtros rápidos -->
+        <div class="flex gap-2">
+            <button class="px-3 py-1.5 text-xs font-medium bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors">
+                Todos
+            </button>
+            <button class="px-3 py-1.5 text-xs font-medium bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400 rounded-lg hover:bg-green-100 dark:hover:bg-green-900/50 transition-colors">
+                Culminados
+            </button>
+            <button class="px-3 py-1.5 text-xs font-medium bg-yellow-50 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-400 rounded-lg hover:bg-yellow-100 dark:hover:bg-yellow-900/50 transition-colors">
+                En Proceso
+            </button>
+        </div>
+    </div>
+
+    <!-- Tabla mejorada -->
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="bg-gradient-to-r from-gray-100 to-gray-50 dark:from-gray-700 dark:to-gray-750">
+                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+                        <div class="flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            Fecha
+                        </div>
+                    </th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+                        <div class="flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l5 5a2 2 0 01.586 1.414V19a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"></path>
+                            </svg>
+                            Correlativo
+                        </div>
+                    </th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+                        <div class="flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                            Ubicación
+                        </div>
+                    </th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+                        <div class="flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Estado
+                        </div>
+                    </th>
+                    <th class="px-6 py-4 text-center text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+                        <div class="flex items-center justify-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            Imágenes
+                        </div>
+                    </th>
+                    <th class="px-6 py-4 text-center text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+                        <div class="flex items-center justify-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+                            </svg>
+                            Acciones
+                        </div>
+                    </th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                {% for reporte in reportes %}
+                <tr class="group hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-transparent dark:hover:from-blue-900/20 dark:hover:to-transparent transition-all duration-200">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 rounded-full bg-blue-400 group-hover:animate-pulse"></div>
+                            <span class="text-sm font-medium text-gray-900 dark:text-white">{{ reporte.FechaInicio }}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 text-xs font-bold bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg">
+                                {{ reporte.Codigo }}
+                            </span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-2 max-w-xs">
+                            <span class="text-sm text-gray-700 dark:text-gray-300 truncate" title="{{ reporte.Ubicacion }}">
+                                {{ reporte.Ubicacion }}
+                            </span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        {% set estado = reporte.Estado %}
+                        {% if estado == 'CULMINADO' %}
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 rounded-full shadow-sm border border-emerald-200 dark:border-emerald-800">
+                                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+                                ✔️ {{ estado }}
+                            </span>
+                        {% elif estado == 'PROCESO' %}
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 rounded-full shadow-sm border border-blue-200 dark:border-blue-800">
+                                <span class="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse"></span>
+                                🔄 {{ estado }}
+                            </span>
+                        {% elif estado == 'PENDIENTE' %}
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 rounded-full shadow-sm border border-amber-200 dark:border-amber-800">
+                                <span class="w-1.5 h-1.5 bg-amber-500 rounded-full animate-pulse"></span>
+                                ⏳ {{ estado }}
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold bg-gray-100 text-gray-700 dark:bg-gray-900/40 dark:text-gray-300 rounded-full shadow-sm border border-gray-200 dark:border-gray-800">
+                                <span class="w-1.5 h-1.5 bg-gray-500 rounded-full"></span>
+                                {{ estado }}
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                        <div class="flex justify-center gap-2">
+                            {% if reporte.Evidencia %}
+                            <span class="inline-flex items-center gap-1 px-2 py-1 text-xs bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 rounded-lg border border-blue-200 dark:border-blue-800">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                                E
+                            </span>
+                            {% endif %}
+                            {% if reporte.EvidenciaLevantamiento %}
+                            <span class="inline-flex items-center gap-1 px-2 py-1 text-xs bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300 rounded-lg border border-green-200 dark:border-green-800">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                L
+                            </span>
+                            {% endif %}
+                            {% if not reporte.Evidencia and not reporte.EvidenciaLevantamiento %}
+                            <span class="text-xs text-gray-400 dark:text-gray-500">—</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                        <div class="flex justify-center gap-2">
+                            <button data-action="ver" data-id="{{ reporte.idRegistro }}" 
+                                    class="btn-accion p-2 bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-lg shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-200 group/btn"
+                                    title="Ver detalles">
+                                <svg class="w-4 h-4 group-hover/btn:rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                            </button>
+                            
+                            {% if session.get('rol') == 'ADMINISTRADOR' %}
+                            <button data-action="editar" data-id="{{ reporte.idRegistro }}" 
+                                    class="btn-accion p-2 bg-gradient-to-br from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-white rounded-lg shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-200 group/btn"
+                                    title="Editar reporte">
+                                <svg class="w-4 h-4 group-hover/btn:rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                </svg>
+                            </button>
+                            <button data-action="eliminar" data-id="{{ reporte.idRegistro }}" data-correlativo="{{ reporte.Codigo }}" 
+                                    class="btn-accion p-2 bg-gradient-to-br from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-200 group/btn"
+                                    title="Eliminar reporte">
+                                <svg class="w-4 h-4 group-hover/btn:rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                            
+                            <!-- Botón Validar (solo si tiene imagen pendiente) -->
+                            {% if reporte.TieneImagenPendiente == 1 %}
+                            <button onclick="abrirModalValidarLevantamiento({{ reporte.idRegistro }})" 
+                                    class="btn-accion p-2 bg-gradient-to-br from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-lg shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-200 group/btn"
+                                    title="Validar imagen de levantamiento">
+                                <svg class="w-4 h-4 group-hover/btn:rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </button>
+                            {% endif %}
+                            {% elif session.get('rol') == 'SUPERVISOR' %}
+                                {% if reporte.Estado == 'PENDIENTE' %}
+                                <button onclick="abrirModalSubirLevantamiento({{ reporte.idRegistro }})" 
+                                        class="btn-accion p-2 bg-gradient-to-br from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white rounded-lg shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-200 group/btn"
+                                        title="Subir imagen de levantamiento">
+                                    <svg class="w-4 h-4 group-hover/btn:rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                    </svg>
+                                </button>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="px-6 py-12 text-center">
+                        <div class="flex flex-col items-center gap-3">
+                            <svg class="w-12 h-12 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                            </svg>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">No hay reportes registrados</p>
+                            <button class="px-4 py-2 text-xs bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                                + Crear primer reporte
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pie de tabla con paginación -->
+    <div class="px-6 py-3 bg-gray-50 dark:bg-gray-750 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between">
+        <p class="text-xs text-gray-500 dark:text-gray-400">
+            Mostrando <span class="font-medium">1-{{ reportes|length }}</span> de <span class="font-medium">{{ reportes|length }}</span> resultados
+        </p>
+        <div class="flex gap-2">
+            <button class="px-3 py-1 text-xs bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors" disabled>
+                Anterior
+            </button>
+            <button class="px-3 py-1 text-xs bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                Siguiente
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Paginación con números -->
+{% if total_pages > 1 %}
+<div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+        <span class="text-sm text-gray-600 dark:text-gray-400">Mostrar</span>
+        <select id="porPagina" onchange="cambiarPorPagina()" class="px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
+            <option value="20" {% if per_page == 20 %}selected{% endif %}>20</option>
+            <option value="50" {% if per_page == 50 %}selected{% endif %}>50</option>
+            <option value="100" {% if per_page == 100 %}selected{% endif %}>100</option>
+        </select>
+        <span class="text-sm text-gray-600 dark:text-gray-400">por página</span>
+    </div>
+    
+    <div class="flex items-center gap-1">
+        <button onclick="cargarPagina({{ page - 1 }})" {% if page == 1 %}disabled{% endif %} class="px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-sm">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        
+        {% set start_page = [1, page - 2]|max %}
+        {% set end_page = [total_pages, page + 2]|min %}
+        
+        {% if start_page > 1 %}
+            <button onclick="cargarPagina(1)" class="px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-700 transition-all text-sm">1</button>
+            {% if start_page > 2 %}
+                <span class="px-2 text-gray-400">...</span>
+            {% endif %}
+        {% endif %}
+        
+        {% for p in range(start_page, end_page + 1) %}
+            <button onclick="cargarPagina({{ p }})" class="px-3 py-2 rounded-lg {% if p == page %}bg-blue-500 text-white{% else %}bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-700{% endif %} transition-all text-sm font-medium">{{ p }}</button>
+        {% endfor %}
+        
+        {% if end_page < total_pages %}
+            {% if end_page < total_pages - 1 %}
+                <span class="px-2 text-gray-400">...</span>
+            {% endif %}
+            <button onclick="cargarPagina({{ total_pages }})" class="px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-700 transition-all text-sm">{{ total_pages }}</button>
+        {% endif %}
+        
+        <button onclick="cargarPagina({{ page + 1 }})" {% if page == total_pages %}disabled{% endif %} class="px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-sm">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+</div>
+{% endif %}
+
+<!-- Modal para Nuevo Reporte (diseño mejorado) -->
+<div id="modalNuevo" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-all duration-300">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-hidden transform transition-all duration-300 scale-95 hover:scale-100">
+        
+        <!-- Cabecera con gradiente -->
+        <div class="sticky top-0 bg-gradient-to-r from-emerald-600 to-green-700 dark:from-emerald-800 dark:to-green-900 px-6 py-5 flex justify-between items-center z-10">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-white/20 rounded-xl backdrop-blur-sm">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold text-white flex items-center gap-2">
+                        📝 Registrar Nuevo Reporte
+                    </h3>
+                    <p class="text-emerald-100 text-sm mt-0.5">Completa todos los campos obligatorios (*)</p>
+                </div>
+            </div>
+            <button onclick="cerrarModalNuevo()" class="text-white/80 hover:text-white bg-white/10 hover:bg-white/20 rounded-xl p-2 transition-all duration-200">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        
+        <!-- Contenido del formulario -->
+        <div class="p-6 overflow-y-auto max-h-[calc(90vh-5rem)] custom-scrollbar">
+            <form id="formNuevo" method="POST" action="/desvios-ambientales" enctype="multipart/form-data" onsubmit="return handleFormSubmit(event, 'nuevo')">
+                
+                <div class="flex items-center gap-2 mb-6 text-sm text-gray-600 dark:text-gray-400">
+                    <div class="flex items-center gap-1">
+                        <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                        <span>Los campos marcados con <span class="text-red-500 font-bold">*</span> son obligatorios</span>
+                    </div>
+                </div>
+
+                <!-- Sección 1: Información Básica -->
+                <div class="bg-white dark:bg-gray-750 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden mb-5">
+                    <div class="bg-gray-50 dark:bg-gray-700/50 px-5 py-3 border-b border-gray-200 dark:border-gray-700">
+                        <h4 class="text-gray-700 dark:text-gray-300 font-medium flex items-center gap-2">
+                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            Información Básica
+                        </h4>
+                    </div>
+                    <div class="p-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                    📅 Fecha <span class="text-red-500 ml-1">*</span>
+                                </label>
+                                <div class="relative">
+                                    <input type="text" id="nuevo-fecha-display" readonly 
+                                           class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 cursor-not-allowed pl-10">
+                                    <input type="hidden" name="fecha" id="nuevo-fecha">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                    🏢 Área Reportante <span class="text-red-500 ml-1">*</span>
+                                </label>
+                                <div class="relative">
+                                    <select name="area_reportante" required 
+                                            class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all appearance-none">
+                                        <option value="" disabled selected>Seleccionar área...</option>
+                                        {% for area in catalogos.areas_reportantes %}
+                                        <option value="{{ area.idAreaReportante }}">{{ area.AreaReportante }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="hidden">
+                                <!-- Correlativo is now auto-generated by SP, no need for user input -->
+                                <input type="hidden" name="correlativo" value="AUTO">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                    ⏰ Fecha Ejecución <span class="text-red-500 ml-1">*</span>
+                                </label>
+                                <div class="relative">
+                                    <input type="date" name="fecha_ejecucion" required 
+                                           class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all pl-10">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sección 2: Ubicación y Descripción -->
+                <div class="bg-white dark:bg-gray-750 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden mb-5">
+                    <div class="bg-gray-50 dark:bg-gray-700/50 px-5 py-3 border-b border-gray-200 dark:border-gray-700">
+                        <h4 class="text-gray-700 dark:text-gray-300 font-medium flex items-center gap-2">
+                            <svg class="w-4 h-4 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            </svg>
+                            Ubicación y Descripción
+                        </h4>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                📍 Ubicación <span class="text-red-500 ml-1">*</span>
+                            </label>
+                            <div class="relative">
+                                <select name="ubicacion" required 
+                                        class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all appearance-none">
+                                    <option value="" disabled selected>Seleccionar ubicación...</option>
+                                    {% for ubicacion in catalogos.ubicaciones %}
+                                    <option value="{{ ubicacion.idUbicacion }}">
+                                        {% if ubicacion.Zona %}Zona {{ ubicacion.Zona }}{% endif %}
+                                        {% if ubicacion.Sector %} - {{ ubicacion.Sector }}{% endif %}
+                                        {% if ubicacion.Detalle %} - {{ ubicacion.Detalle }}{% endif %}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                📝 Descripción <span class="text-red-500 ml-1">*</span>
+                            </label>
+                            <textarea name="descripcion" required minlength="10" maxlength="1000" rows="3" 
+                                      class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all resize-none"
+                                      placeholder="Describe el problema o situación encontrada"></textarea>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 flex items-center gap-1">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                Mínimo 10 caracteres
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sección 3: Evaluación y Acción -->
+                <div class="bg-white dark:bg-gray-750 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden mb-5">
+                    <div class="bg-gray-50 dark:bg-gray-700/50 px-5 py-3 border-b border-gray-200 dark:border-gray-700">
+                        <h4 class="text-gray-700 dark:text-gray-300 font-medium flex items-center gap-2">
+                            <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            Evaluación y Acción
+                        </h4>
+                    </div>
+                    <div class="p-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-4">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                    🔴 Nivel de Riesgo <span class="text-red-500 ml-1">*</span>
+                                </label>
+                                <div class="relative">
+                                    <select name="riesgo" required 
+                                            class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all appearance-none">
+                                        <option value="" disabled selected>Seleccionar riesgo...</option>
+                                        {% for riesgo in catalogos.riesgos %}
+                                        <option value="{{ riesgo.idRiesgo }}">{{ riesgo.Riesgo }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                    ⚠️ Descripción Tipo <span class="text-red-500 ml-1">*</span>
+                                </label>
+                                <div class="relative">
+                                    <select name="descripcion_peligro" required 
+                                            class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all appearance-none">
+                                        <option value="" disabled selected>Seleccionar tipo...</option>
+                                        {% for tipo in catalogos.descripcion_tipos %}
+                                        <option value="{{ tipo.idDescripcionTipo }}">{{ tipo.DescripcionTipo }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                🔧 Acción Realizada <span class="text-red-500 ml-1">*</span>
+                            </label>
+                            <textarea name="accion" required minlength="10" maxlength="1000" rows="3" 
+                                      class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all resize-none"
+                                      placeholder="Describe la acción tomada o a tomar"></textarea>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 flex items-center gap-1">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                Mínimo 10 caracteres
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sección 4: Responsables -->
+                <div class="bg-white dark:bg-gray-750 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden mb-5">
+                    <div class="bg-gray-50 dark:bg-gray-700/50 px-5 py-3 border-b border-gray-200 dark:border-gray-700">
+                        <h4 class="text-gray-700 dark:text-gray-300 font-medium flex items-center gap-2">
+                            <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                            </svg>
+                            Responsables
+                        </h4>
+                    </div>
+                    <div class="p-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                    🏢 Área Responsable <span class="text-red-500 ml-1">*</span>
+                                </label>
+                                <div class="relative">
+                                    <select name="area_responsable" required 
+                                            class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all appearance-none">
+                                        <option value="" disabled selected>Seleccionar área...</option>
+                                        {% for area in catalogos.areas_responsables %}
+                                        <option value="{{ area.idAreaResponsable }}">{{ area.AreaResponsable }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                    👥 Personal Responsable <span class="text-red-500 ml-1">*</span>
+                                </label>
+                                <input type="text" name="personal_responsable" required minlength="2" maxlength="100" 
+                                       class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
+                                       placeholder="Nombre del responsable">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sección 5: Estado e Imágenes -->
+                <div class="bg-white dark:bg-gray-750 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden mb-5">
+                    <div class="bg-gray-50 dark:bg-gray-700/50 px-5 py-3 border-b border-gray-200 dark:border-gray-700">
+                        <h4 class="text-gray-700 dark:text-gray-300 font-medium flex items-center gap-2">
+                            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            Estado e Imágenes
+                        </h4>
+                    </div>
+                    <div class="p-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                    📊 Estado <span class="text-red-500 ml-1">*</span>
+                                </label>
+                                <div class="relative">
+                                    <select name="estado" required 
+                                            class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all appearance-none">
+                                        <option value="" disabled selected>Seleccionar estado...</option>
+                                        {% for estado in catalogos.estados %}
+                                        <option value="{{ estado.idEstado }}">
+                                            {% if estado.Estado == 'PENDIENTE' %}⏳{% elif estado.Estado == 'PROCESO' %}🔄{% elif estado.Estado == 'CULMINADO' %}✔️{% endif %} {{ estado.Estado }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div></div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                    📸 Imágenes de Evidencia
+                                </label>
+                                <input type="file" name="evidencias" accept="image/*" multiple
+                                       onchange="previewImages(this, 'preview-evidencias')"
+                                       class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 dark:file:bg-emerald-900/30 dark:file:text-emerald-300">
+                                <div id="preview-evidencias" class="image-preview-grid mt-3"></div>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    Puedes seleccionar múltiples imágenes (Max 16MB cada una)
+                                </p>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                    🔧 Imágenes de Levantamiento
+                                </label>
+                                <input type="file" name="levantamientos" accept="image/*" multiple
+                                       onchange="previewImages(this, 'preview-levantamientos')"
+                                       class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 dark:file:bg-emerald-900/30 dark:file:text-emerald-300">
+                                <div id="preview-levantamientos" class="image-preview-grid mt-3"></div>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    Puedes seleccionar múltiples imágenes (Max 16MB cada una)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="flex gap-4 pt-2">
+                    <button type="submit" 
+                            class="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white py-4 rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-xl flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Guardar Reporte
+                    </button>
+                    <button type="button" onclick="cerrarModalNuevo()" 
+                            class="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-4 rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-xl flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                        Cancelar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Editar Reporte (diseño mejorado) -->
+<div id="modalEditar" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-all duration-300">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-hidden transform transition-all duration-300 scale-95 hover:scale-100">
+        
+        <!-- Cabecera con gradiente -->
+        <div class="sticky top-0 bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-800 dark:to-blue-900 px-6 py-5 flex justify-between items-center z-10">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-white/20 rounded-xl backdrop-blur-sm">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold text-white flex items-center gap-2">
+                        Editar Reporte
+                        <span id="edit-correlativo-header" class="text-sm bg-white/20 px-3 py-1 rounded-full"></span>
+                    </h3>
+                    <p class="text-blue-100 text-sm mt-0.5">Modifica los campos que necesites actualizar</p>
+                </div>
+            </div>
+            <button onclick="cerrarModalEditar()" class="text-white/80 hover:text-white bg-white/10 hover:bg-white/20 rounded-xl p-2 transition-all duration-200">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        
+        <!-- Contenido del formulario -->
+        <div class="p-6 overflow-y-auto max-h-[calc(90vh-5rem)] custom-scrollbar">
+            <form id="formEditar" method="POST" enctype="multipart/form-data" onsubmit="return handleFormSubmit(event, 'editar')">
+                <input type="hidden" id="edit-id" name="id">
+                
+                <div class="flex items-center gap-2 mb-6 text-sm text-gray-600 dark:text-gray-400">
+                    <div class="flex items-center gap-1">
+                        <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                        <span>Completa todos los campos requeridos</span>
+                    </div>
+                </div>
+
+                <!-- Sección 1: Información Básica -->
+                <div class="bg-white dark:bg-gray-750 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden mb-5">
+                    <div class="bg-gray-50 dark:bg-gray-700/50 px-5 py-3 border-b border-gray-200 dark:border-gray-700">
+                        <h4 class="text-gray-700 dark:text-gray-300 font-medium flex items-center gap-2">
+                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            Información Básica
+                        </h4>
+                    </div>
+                    <div class="p-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                    📅 Fecha
+                                </label>
+                                <input type="date" id="edit-fecha" name="fecha" required 
+                                       class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                    🏢 Área Reportante
+                                </label>
+                                <div class="relative">
+                                    <select id="edit-area_reportante" name="area_reportante" required 
+                                            class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all appearance-none">
+                                        <option value="" disabled>Seleccionar área...</option>
+                                        {% for area in catalogos.areas_reportantes %}
+                                        <option value="{{ area.idAreaReportante }}">{{ area.AreaReportante }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                    🔢 Código (Auto-generado)
+                                </label>
+                                <input type="text" id="edit-correlativo" readonly 
+                                       class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-400 cursor-not-allowed font-mono"
+                                       placeholder="001-XXXXX">
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">El código no se puede modificar</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                    ⏰ Fecha Ejecución
+                                </label>
+                                <input type="date" id="edit-fecha_ejecucion" name="fecha_ejecucion" required 
+                                       class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sección 2: Ubicación y Descripción -->
+                <div class="bg-white dark:bg-gray-750 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden mb-5">
+                    <div class="bg-gray-50 dark:bg-gray-700/50 px-5 py-3 border-b border-gray-200 dark:border-gray-700">
+                        <h4 class="text-gray-700 dark:text-gray-300 font-medium flex items-center gap-2">
+                            <svg class="w-4 h-4 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            </svg>
+                            Ubicación y Descripción
+                        </h4>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                📍 Ubicación
+                            </label>
+                            <div class="relative">
+                                <select id="edit-ubicacion" name="ubicacion" required 
+                                        class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all appearance-none">
+                                    <option value="" disabled>Seleccionar ubicación...</option>
+                                    {% for ubicacion in catalogos.ubicaciones %}
+                                    <option value="{{ ubicacion.idUbicacion }}">
+                                        {% if ubicacion.Zona %}Zona {{ ubicacion.Zona }}{% endif %}
+                                        {% if ubicacion.Sector %} - {{ ubicacion.Sector }}{% endif %}
+                                        {% if ubicacion.Detalle %} - {{ ubicacion.Detalle }}{% endif %}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                📝 Descripción del Problema
+                            </label>
+                            <textarea id="edit-descripcion" name="descripcion" required rows="3" 
+                                      class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all resize-none"
+                                      placeholder="Describe detalladamente el problema..."></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                ⚠️ Descripción Tipo
+                            </label>
+                            <div class="relative">
+                                <select id="edit-descripcion_peligro" name="descripcion_peligro" required 
+                                        class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all appearance-none">
+                                    <option value="" disabled>Seleccionar tipo...</option>
+                                    {% for tipo in catalogos.descripcion_tipos %}
+                                    <option value="{{ tipo.idDescripcionTipo }}">{{ tipo.DescripcionTipo }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sección 3: Evaluación y Acción -->
+                <div class="bg-white dark:bg-gray-750 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden mb-5">
+                    <div class="bg-gray-50 dark:bg-gray-700/50 px-5 py-3 border-b border-gray-200 dark:border-gray-700">
+                        <h4 class="text-gray-700 dark:text-gray-300 font-medium flex items-center gap-2">
+                            <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            Evaluación y Acción
+                        </h4>
+                    </div>
+                    <div class="p-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-4">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                    🔴 Nivel de Riesgo
+                                </label>
+                                <div class="relative">
+                                    <select id="edit-riesgo" name="riesgo" required 
+                                            class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all appearance-none">
+                                        <option value="" disabled>Seleccionar riesgo...</option>
+                                        {% for riesgo in catalogos.riesgos %}
+                                        <option value="{{ riesgo.idRiesgo }}">{{ riesgo.Riesgo }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                    📊 Estado
+                                </label>
+                                <div class="relative">
+                                    <select id="edit-estado" name="estado" required 
+                                            class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all appearance-none">
+                                        <option value="" disabled>Seleccionar estado...</option>
+                                        {% for estado in catalogos.estados %}
+                                        <option value="{{ estado.idEstado }}">
+                                            {% if estado.Estado == 'PENDIENTE' %}⏳{% elif estado.Estado == 'PROCESO' %}🔄{% elif estado.Estado == 'CULMINADO' %}✔️{% endif %} {{ estado.Estado }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                🔧 Acción Realizada
+                            </label>
+                            <textarea id="edit-accion" name="accion" required rows="3" 
+                                      class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all resize-none"
+                                      placeholder="Describe la acción tomada..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sección 4: Responsables -->
+                <div class="bg-white dark:bg-gray-750 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden mb-5">
+                    <div class="bg-gray-50 dark:bg-gray-700/50 px-5 py-3 border-b border-gray-200 dark:border-gray-700">
+                        <h4 class="text-gray-700 dark:text-gray-300 font-medium flex items-center gap-2">
+                            <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                            </svg>
+                            Responsables
+                        </h4>
+                    </div>
+                    <div class="p-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                    🏢 Área Responsable
+                                </label>
+                                <div class="relative">
+                                    <select id="edit-area_responsable" name="area_responsable" required 
+                                            class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all appearance-none">
+                                        <option value="" disabled>Seleccionar área...</option>
+                                        {% for area in catalogos.areas_responsables %}
+                                        <option value="{{ area.idAreaResponsable }}">{{ area.AreaResponsable }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                    👥 Personal Responsable
+                                </label>
+                                <input type="text" id="edit-personal_responsable" name="personal_responsable" required 
+                                       class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                                       placeholder="Nombre del responsable">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sección 5: Imágenes -->
+                <div class="bg-white dark:bg-gray-750 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden mb-6">
+                    <div class="bg-gray-50 dark:bg-gray-700/50 px-5 py-3 border-b border-gray-200 dark:border-gray-700">
+                        <h4 class="text-gray-700 dark:text-gray-300 font-medium flex items-center gap-2">
+                            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            Imágenes (Opcional)
+                        </h4>
+                    </div>
+                    <div class="p-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                    📸 Nuevas Imágenes de Evidencia
+                                </label>
+                                <input type="file" name="evidencias" accept="image/*" multiple
+                                       onchange="previewImages(this, 'preview-evidencias-edit')"
+                                       class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-blue-900/30 dark:file:text-blue-300">
+                                <div id="preview-evidencias-edit" class="image-preview-grid mt-3"></div>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    Puedes agregar múltiples imágenes nuevas
+                                </p>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                    🔧 Nuevas Imágenes de Levantamiento
+                                </label>
+                                <input type="file" name="levantamientos" accept="image/*" multiple
+                                       onchange="previewImages(this, 'preview-levantamientos-edit')"
+                                       class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-blue-900/30 dark:file:text-blue-300">
+                                <div id="preview-levantamientos-edit" class="image-preview-grid mt-3"></div>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    Puedes agregar múltiples imágenes nuevas
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="flex gap-4 pt-2">
+                    <button type="submit" 
+                            class="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-4 rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-xl flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Guardar Cambios
+                    </button>
+                    <button type="button" onclick="cerrarModalEditar()" 
+                            class="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-4 rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-xl flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                        Cancelar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ver Detalles MINIMALISTA Y COMPACTO -->
+<div id="modalVer" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-all duration-300">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-6xl w-full max-h-[90vh] overflow-y-auto transform transition-all duration-300">
+        
+        <!-- Header del Modal -->
+        <div class="sticky top-0 bg-gradient-to-r from-slate-700 to-slate-600 dark:from-slate-800 dark:to-slate-700 px-6 py-4 flex justify-between items-center z-10 rounded-t-2xl">
+            <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                Detalle del Reporte
+            </h3>
+            <button onclick="cerrarModalVer()" class="text-white/80 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg p-2 transition-all duration-200">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Contenido del Modal -->
+        <div class="p-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        
+        <!-- Columna izquierda (2/3 del espacio) - Información principal -->
+        <div class="lg:col-span-2 space-y-4">
+            
+            <!-- Información General Compacta -->
+            <div class="bg-gradient-to-br from-slate-50 to-slate-100/50 dark:from-slate-900/20 dark:to-slate-800/10 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+                <div class="bg-slate-100/70 dark:bg-slate-800/40 px-4 py-2 border-b border-slate-200 dark:border-slate-700">
+                    <h4 class="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Información General
+                    </h4>
+                </div>
+                <div class="p-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Fecha</label>
+                            <p id="detalle-fecha" class="text-sm font-semibold text-slate-900 dark:text-white mt-1"></p>
+                        </div>
+                        <div>
+                            <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Correlativo</label>
+                            <p id="detalle-correlativo" class="text-sm font-semibold text-slate-900 dark:text-white mt-1"></p>
+                        </div>
+                        <div>
+                            <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Fecha Ejecución</label>
+                            <p id="detalle-fecha_ejecucion" class="text-sm font-semibold text-slate-900 dark:text-white mt-1"></p>
+                        </div>
+                        <div>
+                            <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Riesgo</label>
+                            <p id="detalle-riesgo" class="text-sm font-bold text-rose-600 dark:text-rose-400 mt-1"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ubicación -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+                <div class="bg-slate-50 dark:bg-slate-800/50 px-4 py-2 border-b border-slate-200 dark:border-slate-700">
+                    <h4 class="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                        </svg>
+                        Ubicación
+                    </h4>
+                </div>
+                <div class="p-4">
+                    <p id="detalle-ubicacion" class="text-sm text-slate-900 dark:text-white"></p>
+                </div>
+            </div>
+
+            <!-- Descripción del Problema y Peligro (juntos pero separados) -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+                <div class="bg-slate-50 dark:bg-slate-800/50 px-4 py-2 border-b border-slate-200 dark:border-slate-700">
+                    <h4 class="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                        Detalle del Incidente
+                    </h4>
+                </div>
+                <div class="p-4 space-y-3">
+                    <div>
+                        <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Problema Detectado</label>
+                        <p id="detalle-descripcion" class="text-sm text-slate-700 dark:text-slate-300 mt-1 whitespace-pre-wrap"></p>
+                    </div>
+                    <div class="border-t border-slate-100 dark:border-slate-700 pt-3">
+                        <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Peligro Identificado</label>
+                        <p id="detalle-descripcion_peligro" class="text-sm text-slate-700 dark:text-slate-300 mt-1"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Acción Tomada -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+                <div class="bg-slate-50 dark:bg-slate-800/50 px-4 py-2 border-b border-slate-200 dark:border-slate-700">
+                    <h4 class="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Acción Realizada
+                    </h4>
+                </div>
+                <div class="p-4">
+                    <p id="detalle-accion" class="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columna derecha (1/3 del espacio) - Información secundaria y evidencias -->
+        <div class="space-y-4">
+            
+            <!-- Tarjeta de Estado (destacada) -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+                <div class="bg-slate-50 dark:bg-slate-800/50 px-4 py-2 border-b border-slate-200 dark:border-slate-700">
+                    <h4 class="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Estado del Reporte
+                    </h4>
+                </div>
+                <div class="p-4 text-center">
+                    <p id="detalle-estado" class="text-lg font-bold text-sky-600 dark:text-sky-400"></p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Estado actual</p>
+                </div>
+            </div>
+
+            <!-- Área Reportante -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+                <div class="bg-slate-50 dark:bg-slate-800/50 px-4 py-2 border-b border-slate-200 dark:border-slate-700">
+                    <h4 class="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16"/>
+                        </svg>
+                        Área Reportante
+                    </h4>
+                </div>
+                <div class="p-4">
+                    <p id="detalle-area_reportante" class="text-sm font-medium text-slate-900 dark:text-white"></p>
+                </div>
+            </div>
+
+            <!-- Responsables (compacto) -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+                <div class="bg-slate-50 dark:bg-slate-800/50 px-4 py-2 border-b border-slate-200 dark:border-slate-700">
+                    <h4 class="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857"/>
+                        </svg>
+                        Responsables
+                    </h4>
+                </div>
+                <div class="p-4 space-y-3">
+                    <div>
+                        <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Área Responsable</label>
+                        <p id="detalle-area_responsable" class="text-sm text-slate-900 dark:text-white"></p>
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Personal Responsable</label>
+                        <p id="detalle-personal_responsable" class="text-sm text-slate-900 dark:text-white"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Evidencias Fotográficas (ahora en columna derecha) -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+                <div class="bg-slate-50 dark:bg-slate-800/50 px-4 py-2 border-b border-slate-200 dark:border-slate-700">
+                    <h4 class="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        Evidencias
+                    </h4>
+                </div>
+                <div class="p-4">
+                    <div class="space-y-3">
+                        <div id="imagen-evidencia-container" class="hidden">
+                            <label class="text-xs font-medium text-slate-500 dark:text-slate-400 block mb-1">Evidencia</label>
+                            <img id="imagen-evidencia" class="rounded-lg w-full h-32 object-cover border border-slate-200 dark:border-slate-700 cursor-pointer hover:opacity-90 transition-opacity" alt="Evidencia" onclick="window.open(this.src, '_blank')">
+                        </div>
+                        <div id="imagen-levantamiento-container" class="hidden">
+                            <label class="text-xs font-medium text-slate-500 dark:text-slate-400 block mb-1">Levantamiento</label>
+                            <img id="imagen-levantamiento" class="rounded-lg w-full h-32 object-cover border border-slate-200 dark:border-slate-700 cursor-pointer hover:opacity-90 transition-opacity" alt="Levantamiento" onclick="window.open(this.src, '_blank')">
+                        </div>
+                    </div>
+                    <div id="sin-imagenes" class="hidden text-center py-4">
+                        <div class="bg-slate-50 dark:bg-slate-800/30 rounded-lg p-3">
+                            <svg class="w-6 h-6 text-slate-400 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Sin imágenes</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metadata adicional -->
+            <div class="bg-slate-50 dark:bg-slate-800/30 rounded-xl p-3 text-center">
+                <p class="text-xs text-slate-500 dark:text-slate-400">Reporte generado el <span id="detalle-fecha-meta" class="font-medium"></span></p>
+            </div>
+        </div>
+    </div>
+</div>
+        </div>
+    </div>
+</div>
+
+<!-- Lightbox para ver imágenes en grande -->
+<div id="lightbox" class="lightbox hidden">
+    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <button class="lightbox-prev" onclick="prevImage()">‹</button>
+    <img id="lightbox-image" src="" alt="">
+    <button class="lightbox-next" onclick="nextImage()">›</button>
+    <div class="lightbox-counter">
+        <span id="lightbox-current">1</span> / <span id="lightbox-total">1</span>
+    </div>
+</div>
+
+<!-- Estilos para scroll personalizado y animaciones -->
+<style>
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.animate-slideDown {
+    animation: slideDown 0.3s ease-out;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+    width: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #cbd5e0;
+    border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+.dark .custom-scrollbar::-webkit-scrollbar-track {
+    background: #2d3748;
+}
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #4a5568;
+}
+.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #718096;
+}
+
+input[type="file"]::file-selector-button {
+    transition: all 0.2s;
+}
+
+/* ============================================ */
+/* ESTILOS PARA MÚLTIPLES IMÁGENES */
+/* ============================================ */
+
+/* Galería de preview de imágenes */
+.image-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 1rem;
+}
+
+.image-preview-item {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    border: 2px solid #e5e7eb;
+    background: #f9fafb;
+}
+
+.dark .image-preview-item {
+    border-color: #374151;
+    background: #1f2937;
+}
+
+.image-preview-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.image-preview-item button {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    background: rgba(239, 68, 68, 0.9);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    line-height: 1;
+    transition: all 0.2s;
+}
+
+.image-preview-item button:hover {
+    background: rgba(220, 38, 38, 1);
+    transform: scale(1.1);
+}
+
+.image-number {
+    position: absolute;
+    bottom: 0.25rem;
+    left: 0.25rem;
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 0.125rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* Lightbox para ver imágenes */
+.lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.lightbox.hidden {
+    display: none;
+}
+
+.lightbox img {
+    max-width: 90vw;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 0.5rem;
+}
+
+.lightbox-close,
+.lightbox-prev,
+.lightbox-next {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: none;
+    font-size: 2rem;
+    padding: 1rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    border-radius: 0.5rem;
+}
+
+.lightbox-close:hover,
+.lightbox-prev:hover,
+.lightbox-next:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.lightbox-close { 
+    top: 1rem; 
+    right: 1rem; 
+    width: 3rem;
+    height: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.lightbox-prev { 
+    left: 1rem; 
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.lightbox-next { 
+    right: 1rem; 
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.lightbox-counter {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+</style>
+
+
+<!-- Modal Subir Levantamiento (SUPERVISOR) -->
+<div id="modalSubirLevantamiento" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="bg-gradient-to-r from-purple-600 to-purple-700 px-6 py-5 flex justify-between items-center sticky top-0 z-10">
+            <h3 class="text-2xl font-bold text-white">📤 Subir Imagen de Levantamiento</h3>
+            <button onclick="cerrarModalSubirLevantamiento()" class="text-white/80 hover:text-white">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="p-6">
+            <div class="mb-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800">
+                <p class="text-sm text-blue-700 dark:text-blue-300">
+                    <strong>Nota:</strong> Al subir la imagen, el estado del reporte cambiará automáticamente a PROCESO y quedará pendiente de validación por un Administrador.
+                </p>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Seleccionar Imagen
+                </label>
+                <input type="file" id="imagenLevantamiento" accept="image/*" 
+                       class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                    Formatos permitidos: JPG, PNG, GIF. Tamaño máximo: 5MB
+                </p>
+            </div>
+            
+            <div id="previewLevantamiento" class="mb-4"></div>
+            
+            <div class="flex gap-3">
+                <button onclick="subirImagenLevantamiento()" 
+                        class="flex-1 bg-purple-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-purple-700 transition-colors">
+                    📤 Subir Imagen
+                </button>
+                <button onclick="cerrarModalSubirLevantamiento()" 
+                        class="px-6 py-3 border border-gray-300 rounded-xl hover:bg-gray-50 transition-colors">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Validar Levantamiento (ADMINISTRADOR) -->
+<div id="modalValidarLevantamiento" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="bg-gradient-to-r from-green-600 to-green-700 px-6 py-5 flex justify-between items-center sticky top-0 z-10">
+            <h3 class="text-2xl font-bold text-white">✅ Validar Imagen de Levantamiento</h3>
+            <button onclick="cerrarModalValidarLevantamiento()" class="text-white/80 hover:text-white">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="p-6">
+            <!-- Información del reporte -->
+            <div class="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800">
+                <h4 class="font-semibold text-blue-900 dark:text-blue-100 mb-2">Información del Reporte</h4>
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                        <span class="text-gray-600 dark:text-gray-400">Código:</span>
+                        <span id="validarCodigo" class="ml-2 font-medium text-gray-900 dark:text-white"></span>
+                    </div>
+                    <div>
+                        <span class="text-gray-600 dark:text-gray-400">Ubicación:</span>
+                        <span id="validarUbicacion" class="ml-2 font-medium text-gray-900 dark:text-white"></span>
+                    </div>
+                    <div class="col-span-2">
+                        <span class="text-gray-600 dark:text-gray-400">Descripción:</span>
+                        <p id="validarDescripcion" class="mt-1 text-gray-900 dark:text-white"></p>
+                    </div>
+                    <div>
+                        <span class="text-gray-600 dark:text-gray-400">Subido por:</span>
+                        <span id="validarUsuario" class="ml-2 font-medium text-gray-900 dark:text-white"></span>
+                    </div>
+                    <div>
+                        <span class="text-gray-600 dark:text-gray-400">Fecha:</span>
+                        <span id="validarFecha" class="ml-2 font-medium text-gray-900 dark:text-white"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Imagen a validar -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                    Imagen de Levantamiento
+                </label>
+                <div class="border-2 border-gray-200 dark:border-gray-600 rounded-xl overflow-hidden bg-gray-50 dark:bg-gray-700">
+                    <img id="imagenValidar" src="" alt="Imagen de levantamiento" class="w-full h-auto max-h-96 object-contain" />
+                </div>
+            </div>
+
+            <!-- Campo de motivo de rechazo (oculto por defecto) -->
+            <div id="motivoRechazoContainer" class="hidden mb-6">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Motivo del Rechazo (Opcional)
+                </label>
+                <textarea id="motivoRechazo" rows="3"
+                          class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-red-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                          placeholder="Describe por qué se rechaza la imagen..."></textarea>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="flex gap-3">
+                <button onclick="aprobarImagen()"
+                        class="flex-1 bg-green-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-green-700 transition-colors flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    Aprobar
+                </button>
+                <button onclick="mostrarMotivoRechazo()"
+                        class="flex-1 bg-red-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-red-700 transition-colors flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                    Rechazar
+                </button>
+                <button onclick="cerrarModalValidarLevantamiento()"
+                        class="px-6 py-3 border border-gray-300 dark:border-gray-600 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    Cancelar
+                </button>
+            </div>
+
+            <!-- Botón confirmar rechazo (oculto por defecto) -->
+            <div id="confirmarRechazoContainer" class="hidden mt-3">
+                <button onclick="rechazarImagen()"
+                        class="w-full bg-red-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-red-700 transition-colors">
+                    Confirmar Rechazo
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function cargarPagina(pagina) {
+    const perPagina = document.getElementById('porPagina') ? document.getElementById('porPagina').value : 10;
+    const estado = document.getElementById('filtroEstado') ? document.getElementById('filtroEstado').value : '';
+    let params = '?page=' + pagina + '&per_page=' + perPagina;
+    if (estado) params += '&estado=' + encodeURIComponent(estado);
+    
+    // Usar cargarContenido para mantener la arquitectura SPA
+    cargarContenido('desvios', params);
+}
+
+function cambiarPorPagina() {
+    cargarPagina(1); // Volver a página 1 cuando cambias el número de items por página
+}
+
+function filtrarPorEstado() {
+    cargarPagina(1); // Volver a página 1 cuando cambias el filtro
+}
+
+function abrirModalNuevo() {
+    document.getElementById('modalNuevo').classList.remove('hidden');
+    // Establecer fecha actual
+    const hoy = new Date().toISOString().split('T')[0];
+    document.getElementById('nuevo-fecha-display').value = hoy;
+    document.getElementById('nuevo-fecha').value = hoy;
+}
+
+function cerrarModalNuevo() {
+    document.getElementById('modalNuevo').classList.add('hidden');
+}
+
+function verReporte(id) {
+    console.log('Abriendo modal de detalles para reporte ID:', id);
+    
+    fetch('/reporte/' + id)
+        .then(response => response.json())
+        .then(data => {
+            console.log('Datos recibidos:', data);
+            
+            // Llenar todos los campos del modal con NUEVOS nombres (PascalCase)
+            document.getElementById('detalle-fecha').textContent = data.FechaInicio || 'N/A';
+            document.getElementById('detalle-correlativo').textContent = data.Codigo || 'N/A';
+            document.getElementById('detalle-fecha_ejecucion').textContent = data.FechaEjecucion || 'N/A';
+            document.getElementById('detalle-riesgo').textContent = data.Riesgo || 'N/A';
+            document.getElementById('detalle-ubicacion').textContent = data.Ubicacion || 'N/A';
+            document.getElementById('detalle-descripcion').textContent = data.Descripcion || 'N/A';
+            document.getElementById('detalle-descripcion_peligro').textContent = data.DescripcionTipo || 'N/A';
+            document.getElementById('detalle-accion').textContent = data.Accion || 'N/A';
+            document.getElementById('detalle-estado').textContent = data.Estado || 'N/A';
+            document.getElementById('detalle-area_reportante').textContent = data.AreaReportante || 'N/A';
+            document.getElementById('detalle-area_responsable').textContent = data.AreaResponsable || 'N/A';
+            document.getElementById('detalle-personal_responsable').textContent = data.PersonalResponsable || 'N/A';
+            document.getElementById('detalle-fecha-meta').textContent = data.FechaInicio || 'N/A';
+            
+            // Cargar galería de imágenes (nuevo sistema de múltiples imágenes)
+            cargarGaleriaImagenes(id);
+            
+            // Mostrar el modal
+            document.getElementById('modalVer').classList.remove('hidden');
+        })
+        .catch(error => {
+            mostrarNotificacion('Error al cargar los detalles del reporte', 'error');
+            console.error('Error completo:', error);
+        });
+}
+
+function cerrarModalVer() {
+    document.getElementById('modalVer').classList.add('hidden');
+}
+
+// ============================================
+// FUNCIONES PARA SUPERVISOR - SUBIR LEVANTAMIENTO
+// ============================================
+
+var reporteIdActual = null;
+
+function abrirModalSubirLevantamiento(idReporte) {
+    reporteIdActual = idReporte;
+    document.getElementById('modalSubirLevantamiento').classList.remove('hidden');
+}
+
+function cerrarModalSubirLevantamiento() {
+    document.getElementById('modalSubirLevantamiento').classList.add('hidden');
+    reporteIdActual = null;
+    // Limpiar preview
+    const preview = document.getElementById('previewLevantamiento');
+    if (preview) preview.innerHTML = '';
+}
+
+function subirImagenLevantamiento() {
+    const fileInput = document.getElementById('imagenLevantamiento');
+    const file = fileInput.files[0];
+    
+    if (!file) {
+        mostrarNotificacion('Por favor selecciona una imagen', 'error');
+        return;
+    }
+    
+    // Validar tipo de archivo
+    if (!file.type.startsWith('image/')) {
+        mostrarNotificacion('El archivo debe ser una imagen', 'error');
+        return;
+    }
+    
+    // Validar tamaño (máx 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+        mostrarNotificacion('La imagen no debe superar 5MB', 'error');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('imagen', file);
+    
+    // Mostrar loading
+    const btnSubir = event.target;
+    btnSubir.disabled = true;
+    btnSubir.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Subiendo...';
+    
+    fetch(`/reporte/${reporteIdActual}/subir-levantamiento`, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            mostrarNotificacion(data.mensaje, 'success');
+            cerrarModalSubirLevantamiento();
+            // Recargar la tabla
+            cargarContenido('desvios');
+        } else {
+            mostrarNotificacion(data.error || 'Error al subir imagen', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        mostrarNotificacion('Error al subir imagen', 'error');
+    })
+    .finally(() => {
+        btnSubir.disabled = false;
+        btnSubir.innerHTML = '📤 Subir Imagen';
+    });
+}
+
+// ============================================
+// MODAL VALIDAR LEVANTAMIENTO (ADMINISTRADOR)
+// ============================================
+
+var imagenPendienteActual = null;
+
+function abrirModalValidarLevantamiento(idReporte) {
+    // Obtener datos de la imagen pendiente
+    fetch(`/reporte/${idReporte}/imagen-pendiente`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                mostrarNotificacion(data.error, 'error');
+                return;
+            }
+            
+            // Guardar datos
+            imagenPendienteActual = data;
+            
+            // Llenar información del reporte
+            document.getElementById('validarCodigo').textContent = data.Codigo || '-';
+            document.getElementById('validarUbicacion').textContent = data.Ubicacion || '-';
+            document.getElementById('validarDescripcion').textContent = data.Descripcion || '-';
+            document.getElementById('validarUsuario').textContent = data.UsuarioSubioNombre || data.UsuarioSubioDni || '-';
+            
+            // Formatear fecha
+            if (data.FechaSubida) {
+                const fecha = new Date(data.FechaSubida);
+                document.getElementById('validarFecha').textContent = fecha.toLocaleString('es-PE');
+            }
+            
+            // Mostrar imagen
+            const rutaImagen = data.RutaArchivo.startsWith('static/') ? '/' + data.RutaArchivo : '/static/' + data.RutaArchivo;
+            document.getElementById('imagenValidar').src = rutaImagen;
+            
+            // Mostrar modal
+            document.getElementById('modalValidarLevantamiento').classList.remove('hidden');
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            mostrarNotificacion('Error al cargar datos de la imagen', 'error');
+        });
+}
+
+function cerrarModalValidarLevantamiento() {
+    document.getElementById('modalValidarLevantamiento').classList.add('hidden');
+    document.getElementById('motivoRechazoContainer').classList.add('hidden');
+    document.getElementById('confirmarRechazoContainer').classList.add('hidden');
+    document.getElementById('motivoRechazo').value = '';
+    imagenPendienteActual = null;
+}
+
+function mostrarMotivoRechazo() {
+    document.getElementById('motivoRechazoContainer').classList.remove('hidden');
+    document.getElementById('confirmarRechazoContainer').classList.remove('hidden');
+}
+
+function aprobarImagen() {
+    if (!imagenPendienteActual) {
+        mostrarNotificacion('No hay imagen seleccionada', 'error');
+        return;
+    }
+    
+    if (!confirm('¿Estás seguro de aprobar esta imagen? El reporte cambiará a estado CULMINADO.')) {
+        return;
+    }
+    
+    fetch(`/reporte/${imagenPendienteActual.idRegistro}/aprobar-levantamiento`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            id_imagen_pendiente: imagenPendienteActual.idImagenPendiente
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            mostrarNotificacion(data.mensaje, 'success');
+            cerrarModalValidarLevantamiento();
+            cargarContenido('desvios');
+        } else {
+            mostrarNotificacion(data.error || 'Error al aprobar imagen', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        mostrarNotificacion('Error al aprobar imagen', 'error');
+    });
+}
+
+function rechazarImagen() {
+    if (!imagenPendienteActual) {
+        mostrarNotificacion('No hay imagen seleccionada', 'error');
+        return;
+    }
+    
+    const motivo = document.getElementById('motivoRechazo').value.trim();
+    
+    if (!confirm('¿Estás seguro de rechazar esta imagen? El reporte volverá a estado PENDIENTE.')) {
+        return;
+    }
+    
+    fetch(`/reporte/${imagenPendienteActual.idRegistro}/rechazar-levantamiento`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            id_imagen_pendiente: imagenPendienteActual.idImagenPendiente,
+            motivo: motivo || null
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            mostrarNotificacion(data.mensaje, 'success');
+            cerrarModalValidarLevantamiento();
+            cargarContenido('desvios');
+        } else {
+            mostrarNotificacion(data.error || 'Error al rechazar imagen', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        mostrarNotificacion('Error al rechazar imagen', 'error');
+    });
+}
+
+
+// Preview de imagen
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('imagenLevantamiento');
+    if (fileInput) {
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('previewLevantamiento');
+                    preview.innerHTML = `<img src="${e.target.result}" class="max-w-full h-auto rounded-lg border-2 border-gray-200" />`;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+});
+
+
+function editarReporte(id) {
+    console.log('=== INICIO EDITAR REPORTE ===');
+    console.log('Editando reporte ID:', id);
+    console.log('URL actual:', window.location.href);
+    console.log('Parámetros URL:', window.location.search);
+    
+    fetch('/reporte/' + id)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Error al obtener el reporte: ' + response.status);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('Datos del reporte a editar:', data);
+            
+            // Verificar que el modal existe
+            const modal = document.getElementById('modalEditar');
+            if (!modal) {
+                console.error('Modal de editar no encontrado');
+                alert('Error: Modal de edición no encontrado');
+                return;
+            }
+            
+            // Función para convertir fecha GMT a YYYY-MM-DD
+            function formatearFecha(fechaGMT) {
+                if (!fechaGMT) return '';
+                const fecha = new Date(fechaGMT);
+                const year = fecha.getFullYear();
+                const month = String(fecha.getMonth() + 1).padStart(2, '0');
+                const day = String(fecha.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+            
+            // Llenar campos del formulario con NUEVOS nombres de campos (PascalCase)
+            document.getElementById('edit-id').value = id;
+            document.getElementById('edit-fecha').value = formatearFecha(data.FechaInicio);
+            
+            // Área Reportante - ahora es un select con ID
+            const selectAreaReportante = document.getElementById('edit-area_reportante');
+            if (selectAreaReportante && data.idAreaReportante) {
+                selectAreaReportante.value = data.idAreaReportante;
+            }
+            
+            // Correlativo - solo lectura, mostrar el código
+            const correlativoInput = document.getElementById('edit-correlativo');
+            if (correlativoInput) {
+                correlativoInput.value = data.Codigo || '';
+            }
+            
+            document.getElementById('edit-fecha_ejecucion').value = formatearFecha(data.FechaEjecucion);
+            
+            // Ubicación - ahora es un select con ID
+            const selectUbicacion = document.getElementById('edit-ubicacion');
+            if (selectUbicacion && data.idUbicacion) {
+                selectUbicacion.value = data.idUbicacion;
+            }
+            
+            document.getElementById('edit-descripcion').value = data.Descripcion || '';
+            
+            // Descripción Tipo (antes descripcion_peligro) - ahora es un select con ID
+            const selectDescripcionTipo = document.getElementById('edit-descripcion_peligro');
+            if (selectDescripcionTipo && data.idDescripcionTipo) {
+                selectDescripcionTipo.value = data.idDescripcionTipo;
+            }
+            
+            document.getElementById('edit-accion').value = data.Accion || '';
+            
+            // Área Responsable - ahora es un select con ID
+            const selectAreaResponsable = document.getElementById('edit-area_responsable');
+            if (selectAreaResponsable && data.idAreaResponsable) {
+                selectAreaResponsable.value = data.idAreaResponsable;
+            }
+            
+            // Personal Responsable - sigue siendo texto
+            document.getElementById('edit-personal_responsable').value = data.PersonalResponsable || '';
+            
+            // Riesgo - ahora es un select con ID
+            const selectRiesgo = document.getElementById('edit-riesgo');
+            if (selectRiesgo && data.idRiesgo) {
+                selectRiesgo.value = data.idRiesgo;
+            }
+            
+            // Estado - ahora es un select con ID
+            const selectEstado = document.getElementById('edit-estado');
+            if (selectEstado && data.idEstado) {
+                selectEstado.value = data.idEstado;
+            }
+            
+            console.log('Fecha original del reporte:', data.FechaInicio);
+            console.log('Fecha formateada para input:', formatearFecha(data.FechaInicio));
+            
+            // Actualizar header si existe
+            const header = document.getElementById('edit-correlativo-header');
+            if (header) {
+                header.textContent = data.Codigo || '';
+            }
+            
+            // Establecer action del formulario con parámetros actuales
+            const formEditar = document.getElementById('formEditar');
+            if (formEditar) {
+                // Obtener parámetros de la URL actual de la página
+                const currentUrl = new URL(window.location.href);
+                const urlParams = new URLSearchParams(currentUrl.search);
+                
+                // Si no hay parámetros en la URL, obtenerlos de la tabla actual
+                let page = urlParams.get('page');
+                let per_page = urlParams.get('per_page');
+                let estado = urlParams.get('estado');
+                
+                // Si no hay parámetros en URL, usar valores por defecto de la página actual
+                if (!page) {
+                    const paginaActual = document.querySelector('.bg-blue-500.text-white');
+                    page = paginaActual ? paginaActual.textContent.trim() : '1';
+                }
+                if (!per_page) {
+                    const selectPorPagina = document.getElementById('porPagina');
+                    per_page = selectPorPagina ? selectPorPagina.value : '10';
+                }
+                if (!estado) {
+                    const selectEstado = document.getElementById('filtroEstado');
+                    estado = selectEstado ? selectEstado.value : '';
+                }
+                
+                let action = '/reporte/' + id + '/editar?page=' + page + '&per_page=' + per_page;
+                if (estado) action += '&estado=' + encodeURIComponent(estado);
+                
+                console.log('Parámetros detectados - Página:', page, 'Por página:', per_page, 'Estado:', estado);
+                console.log('Action del formulario:', action);
+                formEditar.action = action;
+            }
+            
+            // Abrir modal
+            modal.classList.remove('hidden');
+            console.log('Modal de editar abierto - NO SE RECARGÓ LA PÁGINA');
+            console.log('=== FIN EDITAR REPORTE ===');
+        })
+        .catch(error => {
+            console.error('Error completo:', error);
+            alert('Error al cargar el reporte: ' + error.message);
+        });
+}
+
+function cerrarModalEditar() {
+    document.getElementById('modalEditar').classList.add('hidden');
+}
+
+function eliminarReporte(id, correlativo) {
+    const mensaje = correlativo 
+        ? `¿Estás seguro de que deseas eliminar el reporte ${correlativo}?`
+        : '¿Estás seguro de que deseas eliminar este reporte?';
+    
+    if (confirm(mensaje)) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/reporte/' + id + '/eliminar';
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+function enviarFormularioNuevo(event) {
+    event.preventDefault();
+    
+    const form = document.getElementById('formNuevo');
+    const formData = new FormData(form);
+    
+    // Mostrar indicador de carga
+    const btnSubmit = form.querySelector('button[type="submit"]');
+    const btnText = btnSubmit.innerHTML;
+    btnSubmit.disabled = true;
+    btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Guardando...';
+    
+    fetch('/desvios-ambientales', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => {
+        if (response.redirected) {
+            // Si hay redirección, recargar el contenido
+            cerrarModalNuevo();
+            cargarContenido('desvios');
+            return null;
+        }
+        return response.text();
+    })
+    .then(html => {
+        if (html) {
+            // Recargar el contenido de la página
+            cerrarModalNuevo();
+            cargarContenido('desvios');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error al guardar el reporte');
+    })
+    .finally(() => {
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = btnText;
+    });
+    
+    return false;
+}
+
+function enviarFormularioEditar(event) {
+    event.preventDefault();
+    
+    const form = document.getElementById('formEditar');
+    const formData = new FormData(form);
+    const reporteId = document.getElementById('edit-id').value;
+    
+    // Mostrar indicador de carga
+    const btnSubmit = form.querySelector('button[type="submit"]');
+    const btnText = btnSubmit.innerHTML;
+    btnSubmit.disabled = true;
+    btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Guardando...';
+    
+    fetch('/reporte/' + reporteId + '/editar', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => {
+        if (response.redirected) {
+            cerrarModalEditar();
+            cargarContenido('desvios');
+            return null;
+        }
+        return response.text();
+    })
+    .then(html => {
+        if (html) {
+            cerrarModalEditar();
+            cargarContenido('desvios');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error al actualizar el reporte');
+    })
+    .finally(() => {
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = btnText;
+    });
+    
+    return false;
+}
+
+function validarFormulario() {
+    // Aquí puedes agregar validaciones adicionales si es necesario
+    return true;
+}
+
+// ============================================
+// SISTEMA DE NOTIFICACIONES TOAST
+// ============================================
+function handleFormSubmit(event, tipo) {
+    const form = event.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    
+    if (!submitBtn) return true;
+    
+    // Deshabilitar botón y mostrar loading
+    submitBtn.disabled = true;
+    const originalContent = submitBtn.innerHTML;
+    submitBtn.innerHTML = `
+        <svg class="animate-spin h-5 w-5 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+    `;
+    
+    // Mostrar notificación de procesamiento
+    mostrarNotificacion(
+        tipo === 'nuevo' ? 'Guardando nuevo reporte...' : 'Actualizando reporte...', 
+        'success'
+    );
+    
+    // El formulario se enviará normalmente
+    return true;
+}
+
+function mostrarNotificacion(mensaje, tipo = 'success') {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+    
+    // Crear elemento de notificación
+    const toast = document.createElement('div');
+    toast.className = `pointer-events-auto transform transition-all duration-300 ease-in-out translate-x-full opacity-0 
+                       max-w-md w-full bg-white dark:bg-gray-800 shadow-2xl rounded-xl overflow-hidden border-l-4 
+                       ${tipo === 'success' ? 'border-green-500' : 'border-red-500'}`;
+    
+    const iconColor = tipo === 'success' ? 'text-green-500' : 'text-red-500';
+    const bgColor = tipo === 'success' ? 'bg-green-50 dark:bg-green-900/20' : 'bg-red-50 dark:bg-red-900/20';
+    
+    toast.innerHTML = `
+        <div class="p-4 flex items-start gap-3">
+            <div class="flex-shrink-0 ${bgColor} rounded-lg p-2">
+                <svg class="w-6 h-6 ${iconColor}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    ${tipo === 'success' 
+                        ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>'
+                        : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>'
+                    }
+                </svg>
+            </div>
+            <div class="flex-1 pt-0.5">
+                <p class="text-sm font-semibold text-gray-900 dark:text-white mb-1">
+                    ${tipo === 'success' ? '✓ Éxito' : '✗ Error'}
+                </p>
+                <p class="text-sm text-gray-600 dark:text-gray-300">${mensaje}</p>
+            </div>
+            <button onclick="this.closest('.transform').remove()" 
+                    class="flex-shrink-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+        <div class="h-1 ${tipo === 'success' ? 'bg-green-500' : 'bg-red-500'} animate-shrink"></div>
+    `;
+    
+    container.appendChild(toast);
+    
+    // Animar entrada
+    setTimeout(() => {
+        toast.classList.remove('translate-x-full', 'opacity-0');
+    }, 10);
+    
+    // Auto-remover después de 5 segundos
+    setTimeout(() => {
+        toast.classList.add('translate-x-full', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+    }, 5000);
+}
+
+// Función de inicialización que se puede llamar manualmente
+function inicializarDesvios() {
+    console.log('Inicializando desvíos ambientales');
+    
+    // Buscar mensajes flash en el DOM
+    const flashMessages = document.querySelectorAll('[class*="animate-slideDown"]');
+    flashMessages.forEach(msg => {
+        const isError = msg.classList.contains('bg-red-50') || msg.classList.contains('text-red-700');
+        const texto = msg.textContent.trim();
+        if (texto) {
+            mostrarNotificacion(texto, isError ? 'error' : 'success');
+        }
+    });
+    
+    // Verificar que existen botones con la clase btn-accion
+    const botones = document.querySelectorAll('.btn-accion');
+    console.log('Botones encontrados:', botones.length);
+    botones.forEach((btn, index) => {
+        console.log(`Botón ${index}:`, {
+            action: btn.getAttribute('data-action'),
+            id: btn.getAttribute('data-id'),
+            correlativo: btn.getAttribute('data-correlativo')
+        });
+    });
+}
+
+// Ejecutar al cargar la página por primera vez
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', inicializarDesvios);
+} else {
+    // DOM ya está cargado (carga vía AJAX)
+    inicializarDesvios();
+}
+
+// Event delegation para los botones de acción (se ejecuta una sola vez)
+// Verificar si ya existe el listener antes de agregarlo
+if (!window.desviosClickListenerAdded) {
+    window.desviosClickListenerAdded = true;
+    
+    document.addEventListener('click', function(e) {
+        console.log('Click detectado en:', e.target);
+    
+    // Buscar el botón más cercano, incluso si se hizo click en el SVG o path dentro
+    const boton = e.target.closest('.btn-accion');
+    
+    if (!boton) {
+        console.log('No es un botón de acción');
+        return;
+    }
+    
+    console.log('Botón de acción encontrado:', boton);
+    
+    // Prevenir el comportamiento por defecto
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const accion = boton.getAttribute('data-action');
+    const id = boton.getAttribute('data-id');
+    
+    if (!accion || !id) {
+        console.error('Botón sin data-action o data-id:', boton);
+        return;
+    }
+    
+    console.log('Ejecutando acción:', accion, 'con ID:', id);
+    
+    // Ejecutar la acción correspondiente
+    switch(accion) {
+        case 'ver':
+            console.log('Llamando a verReporte con ID:', id);
+            verReporte(id);
+            break;
+        case 'editar':
+            console.log('Llamando a editarReporte con ID:', id);
+            editarReporte(id);
+            break;
+        case 'eliminar':
+            const correlativo = boton.getAttribute('data-correlativo');
+            console.log('Llamando a eliminarReporte con ID:', id, 'Correlativo:', correlativo);
+            eliminarReporte(id, correlativo);
+            break;
+        default:
+            console.error('Acción desconocida:', accion);
+    }
+    });
+} // Cierre del if (!window.desviosClickListenerAdded)
+
+// Agregar estilos para la animación de la barra de progreso (solo si no existe)
+if (!document.getElementById('toast-animation-styles')) {
+    const style = document.createElement('style');
+    style.id = 'toast-animation-styles';
+    style.textContent = `
+        @keyframes shrink {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+        .animate-shrink {
+            animation: shrink 5s linear forwards;
+        }
+    `;
+    document.head.appendChild(style);
+}
+
+// ============================================
+// GESTIÓN DE MÚLTIPLES IMÁGENES
+// ============================================
+
+// Preview de múltiples imágenes antes de subir
+function previewImages(input, containerId) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    
+    if (!input.files || input.files.length === 0) {
+        return;
+    }
+    
+    Array.from(input.files).forEach((file, index) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const div = document.createElement('div');
+            div.className = 'image-preview-item';
+            div.innerHTML = `
+                <img src="${e.target.result}" alt="Preview ${index + 1}">
+                <button type="button" onclick="removePreviewImage(this, '${input.name}', ${index})" title="Eliminar">
+                    ✕
+                </button>
+                <span class="image-number">${index + 1}</span>
+            `;
+            container.appendChild(div);
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+// Remover imagen del preview
+function removePreviewImage(button, inputName, index) {
+    const input = document.querySelector(`input[name="${inputName}"]`);
+    if (!input) return;
+    
+    // Crear nuevo FileList sin el archivo eliminado
+    const dt = new DataTransfer();
+    const files = Array.from(input.files);
+    
+    files.forEach((file, i) => {
+        if (i !== index) {
+            dt.items.add(file);
+        }
+    });
+    
+    input.files = dt.files;
+    
+    // Actualizar preview
+    const containerId = button.closest('.image-preview-grid').id;
+    previewImages(input, containerId);
+}
+
+// Cargar galería de imágenes existentes
+function cargarGaleriaImagenes(idRegistro) {
+    fetch(`/reporte/${idRegistro}/imagenes`)
+        .then(response => response.json())
+        .then(imagenes => {
+            mostrarGaleriaImagenes(imagenes);
+        })
+        .catch(error => {
+            console.error('Error al cargar imágenes:', error);
+            // Fallback: intentar mostrar imágenes antiguas si falla
+        });
+}
+
+// Mostrar galería de imágenes en modal Ver
+function mostrarGaleriaImagenes(imagenes) {
+    const evidencias = imagenes.filter(img => img.TipoImagen === 'EVIDENCIA');
+    const levantamientos = imagenes.filter(img => img.TipoImagen === 'LEVANTAMIENTO');
+    
+    // Actualizar contenedor de evidencias
+    const evidenciaContainer = document.getElementById('imagen-evidencia-container');
+    if (evidencias.length > 0) {
+        evidenciaContainer.innerHTML = `
+            <label class="text-xs font-medium text-slate-500 dark:text-slate-400 block mb-2">
+                📸 Evidencias (${evidencias.length})
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+                ${evidencias.map((img, idx) => `
+                    <img src="/static/${img.RutaArchivo}" 
+                         alt="Evidencia ${idx + 1}"
+                         class="rounded-lg w-full h-32 object-cover border border-slate-200 dark:border-slate-700 cursor-pointer hover:opacity-90 transition-opacity"
+                         onclick="openLightbox(${idx}, 'evidencias')">
+                `).join('')}
+            </div>
+        `;
+        evidenciaContainer.classList.remove('hidden');
+    } else {
+        evidenciaContainer.classList.add('hidden');
+    }
+    
+    // Actualizar contenedor de levantamientos
+    const levantamientoContainer = document.getElementById('imagen-levantamiento-container');
+    if (levantamientos.length > 0) {
+        levantamientoContainer.innerHTML = `
+            <label class="text-xs font-medium text-slate-500 dark:text-slate-400 block mb-2">
+                🔧 Levantamientos (${levantamientos.length})
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+                ${levantamientos.map((img, idx) => `
+                    <img src="/static/${img.RutaArchivo}" 
+                         alt="Levantamiento ${idx + 1}"
+                         class="rounded-lg w-full h-32 object-cover border border-slate-200 dark:border-slate-700 cursor-pointer hover:opacity-90 transition-opacity"
+                         onclick="openLightbox(${idx}, 'levantamientos')">
+                `).join('')}
+            </div>
+        `;
+        levantamientoContainer.classList.remove('hidden');
+    } else {
+        levantamientoContainer.classList.add('hidden');
+    }
+    
+    // Mostrar mensaje si no hay imágenes
+    const sinImagenes = document.getElementById('sin-imagenes');
+    if (evidencias.length === 0 && levantamientos.length === 0) {
+        sinImagenes.classList.remove('hidden');
+    } else {
+        sinImagenes.classList.add('hidden');
+    }
+    
+    // Guardar imágenes en variable global para lightbox
+    window.currentImages = {
+        evidencias: evidencias,
+        levantamientos: levantamientos
+    };
+}
+
+// Lightbox para ver imágenes en grande
+var currentLightboxIndex = 0;
+let currentLightboxType = 'evidencias';
+
+function openLightbox(index, type) {
+    currentLightboxIndex = index;
+    currentLightboxType = type;
+    
+    updateLightboxImage();
+    document.getElementById('lightbox').classList.remove('hidden');
+}
+
+function closeLightbox() {
+    document.getElementById('lightbox').classList.add('hidden');
+}
+
+function prevImage() {
+    const images = window.currentImages[currentLightboxType];
+    currentLightboxIndex = (currentLightboxIndex - 1 + images.length) % images.length;
+    updateLightboxImage();
+}
+
+function nextImage() {
+    const images = window.currentImages[currentLightboxType];
+    currentLightboxIndex = (currentLightboxIndex + 1) % images.length;
+    updateLightboxImage();
+}
+
+function updateLightboxImage() {
+    const images = window.currentImages[currentLightboxType];
+    const img = images[currentLightboxIndex];
+    
+    document.getElementById('lightbox-image').src = `/static/${img.RutaArchivo}`;
+    document.getElementById('lightbox-current').textContent = currentLightboxIndex + 1;
+    document.getElementById('lightbox-total').textContent = images.length;
+}
+
+// Agregar soporte de teclado para lightbox
+document.addEventListener('keydown', function(e) {
+    const lightbox = document.getElementById('lightbox');
+    if (!lightbox || lightbox.classList.contains('hidden')) return;
+    
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') prevImage();
+    if (e.key === 'ArrowRight') nextImage();
+});
+</script>
+
+
+
+
+
+

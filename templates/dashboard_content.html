@@ -1,0 +1,186 @@
+<!-- Header -->
+<div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-1">Dashboard</h1>
+    <p class="text-sm text-gray-600 dark:text-gray-400">Resumen general del sistema</p>
+</div>
+
+<!-- Tarjetas de estadísticas -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <!-- Tarjeta 1: Total -->
+    <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-md p-4 text-white transform transition-all duration-300 hover:scale-105">
+        <div class="flex items-center justify-between">
+            <div class="flex-1">
+                <p class="text-blue-100 text-xs font-medium uppercase tracking-wide mb-1">Total Reportes</p>
+                <h3 class="text-2xl font-bold">0</h3>
+                <p class="text-blue-100 text-xs mt-1">Todos los registros</p>
+            </div>
+            <div class="bg-white/20 p-2.5 rounded-lg backdrop-blur-sm">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                    </path>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarjeta 2: Culminados -->
+    <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-lg shadow-md p-4 text-white transform transition-all duration-300 hover:scale-105">
+        <div class="flex items-center justify-between">
+            <div class="flex-1">
+                <p class="text-green-100 text-xs font-medium uppercase tracking-wide mb-1">Culminados</p>
+                <h3 class="text-2xl font-bold">0</h3>
+                <p class="text-green-100 text-xs mt-1">✓ Completados</p>
+            </div>
+            <div class="bg-white/20 p-2.5 rounded-lg backdrop-blur-sm">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarjeta 3: En Proceso -->
+    <div class="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg shadow-md p-4 text-white transform transition-all duration-300 hover:scale-105">
+        <div class="flex items-center justify-between">
+            <div class="flex-1">
+                <p class="text-yellow-100 text-xs font-medium uppercase tracking-wide mb-1">En Proceso</p>
+                <h3 class="text-2xl font-bold">0</h3>
+                <p class="text-yellow-100 text-xs mt-1">⏳ En progreso</p>
+            </div>
+            <div class="bg-white/20 p-2.5 rounded-lg backdrop-blur-sm">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarjeta 4: Pendientes -->
+    <div class="bg-gradient-to-br from-red-500 to-red-600 rounded-lg shadow-md p-4 text-white transform transition-all duration-300 hover:scale-105">
+        <div class="flex items-center justify-between">
+            <div class="flex-1">
+                <p class="text-red-100 text-xs font-medium uppercase tracking-wide mb-1">Pendientes</p>
+                <h3 class="text-2xl font-bold">0</h3>
+                <p class="text-red-100 text-xs mt-1">⚠ Requieren atención</p>
+            </div>
+            <div class="bg-white/20 p-2.5 rounded-lg backdrop-blur-sm">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                    </path>
+                </svg>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tarjeta de Pendientes de Validación (solo Admin) -->
+{% if pendientes_validacion > 0 %}
+<div class="mb-6">
+    <div class="bg-gradient-to-br from-orange-500 to-red-600 rounded-xl shadow-xl p-6 text-white hover:shadow-2xl transition-all duration-300 transform hover:scale-[1.02] cursor-pointer"
+         onclick="window.location.href='{{ url_for('desvios_ambientales', estado='PROCESO') }}'">
+        <div class="flex items-center justify-between">
+            <div class="flex-1">
+                <div class="flex items-center gap-2 mb-2">
+                    <svg class="w-6 h-6 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                    <p class="text-orange-100 text-sm font-semibold uppercase tracking-wide">⚠️ Atención Requerida</p>
+                </div>
+                <h3 class="text-5xl font-black mb-2">{{ pendientes_validacion }}</h3>
+                <p class="text-orange-100 text-base font-medium">
+                    {% if pendientes_validacion == 1 %}
+                        Imagen de levantamiento esperando validación
+                    {% else %}
+                        Imágenes de levantamiento esperando validación
+                    {% endif %}
+                </p>
+                <div class="mt-4 flex items-center gap-2 text-sm text-orange-100">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                    <span class="font-semibold">Click aquí para revisar y validar</span>
+                </div>
+            </div>
+            <div class="bg-white/20 p-5 rounded-2xl backdrop-blur-sm">
+                <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Sección de acceso rápido -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <!-- Acciones rápidas -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-5 transition-colors">
+        <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+            </svg>
+            Acciones Rápidas
+        </h2>
+        <div class="space-y-3">
+            <a href="#" onclick="cargarContenido('desvios'); return false;" 
+               class="flex items-center p-3 border-2 border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-500 dark:hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all group">
+                <div class="bg-blue-100 dark:bg-blue-900/30 p-2 rounded-lg group-hover:bg-blue-500 transition-colors">
+                    <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <span class="text-gray-900 dark:text-white font-medium text-sm">Crear Nuevo Reporte</span>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Registrar desvío ambiental</p>
+                </div>
+            </a>
+            
+            <a href="#" onclick="cargarContenido('desvios'); return false;" 
+               class="flex items-center p-3 border-2 border-gray-200 dark:border-gray-700 rounded-lg hover:border-green-500 dark:hover:border-green-500 hover:bg-green-50 dark:hover:bg-green-900/20 transition-all group">
+                <div class="bg-green-100 dark:bg-green-900/30 p-2 rounded-lg group-hover:bg-green-500 transition-colors">
+                    <svg class="w-5 h-5 text-green-600 dark:text-green-400 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <span class="text-gray-900 dark:text-white font-medium text-sm">Ver Todos los Reportes</span>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Gestionar desvíos existentes</p>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Actividad reciente -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-5 transition-colors">
+        <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            Actividad Reciente
+        </h2>
+        <div class="space-y-3">
+            <div class="flex items-start p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                <div class="bg-blue-100 dark:bg-blue-900/30 p-1.5 rounded-lg">
+                    <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div class="ml-3 flex-1">
+                    <p class="text-sm text-gray-900 dark:text-white font-medium">Sistema iniciado</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Bienvenido a ecoSupervisor</p>
+                </div>
+            </div>
+            
+            <div class="text-center py-6 text-gray-500 dark:text-gray-400 text-sm">
+                <svg class="w-12 h-12 mx-auto mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                </svg>
+                <p>No hay actividad reciente</p>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv
+
+# Flask
+instance/
+.webassets-cache
+
+# Archivos de configuración local
+config.example.py
+
+# Uploads (imágenes subidas por usuarios)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Base de datos local
+*.db
+*.sqlite
+*.sqlite3
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Archivos temporales
+*.tmp
+*.bak
+*.backup
+
+# Documentación temporal
+docs/archivo_historico/
+database/scripts/archivo_historico/
+
+# Specs de Kiro (opcional, puedes comentar si quieres subirlos)
+.kiro/
